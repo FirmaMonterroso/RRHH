@@ -17,6 +17,9 @@ window.RRHHDatos = (() => {
   const SB_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
   const SB_SRI = 'sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug';
   let sb = null;
+  let recupera = false;
+  let enlaceMalo = '';
+  const RRHH_URL = 'https://rrhh.monterroso.com.gt/';
   const canales = {};
   let ctxCache = null;
   let ctxGen = 0;
@@ -371,10 +374,19 @@ window.RRHHDatos = (() => {
     if (REAL) {
       if (!CFG.supabase || !CFG.supabase.url || !CFG.supabase.llave) throw new Error('Falta la dirección de la base en config.js.');
       await cargarSupabase();
+      const qh = new URLSearchParams((location.hash || '').replace(/^#\/?/, ''));
+      const qs = new URLSearchParams(location.search || '');
+      const malo = qh.get('error_code') || qs.get('error_code') || ((qh.get('error') || qs.get('error')) && !qh.get('access_token') ? 'error' : '');
+      recupera = qh.get('type') === 'recovery' && !!qh.get('access_token');
+      if (malo) {
+        enlaceMalo = malo === 'otp_expired' ? 'El enlace del correo ya venció o ya se usó. Pida otro en «¿Olvidaste tu contraseña?».' : 'El enlace del correo no funcionó. Pida otro en «¿Olvidaste tu contraseña?».';
+        history.replaceState(null, '', location.pathname);
+      }
       sb = window.supabase.createClient(CFG.supabase.url, CFG.supabase.llave, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'monterroso-rrhh-auth' } });
       const { data } = await sb.auth.getSession();
       yoId = data && data.session ? data.session.user.id : null;
-      sb.auth.onAuthStateChange((ev, ses) => { const nuevo = ses ? ses.user.id : null; if (nuevo !== yoId) { yoId = nuevo; olvidarCtx(); avisar({ tabla: '*' }, false); } });
+      if (recupera && !yoId) { recupera = false; enlaceMalo = 'El enlace del correo ya venció o ya se usó. Pida otro en «¿Olvidaste tu contraseña?».'; }
+      sb.auth.onAuthStateChange((ev, ses) => { if (ev === 'PASSWORD_RECOVERY') recupera = true; const nuevo = ses ? ses.user.id : null; if (nuevo !== yoId) { yoId = nuevo; olvidarCtx(); avisar({ tabla: '*' }, false); } });
       document.addEventListener('click', ev => { if (ev.target.closest && ev.target.closest('[data-recargar]')) olvidarCtx(); }, true);
       return { guardaEnNavegador: true, real: true };
     }
@@ -786,7 +798,26 @@ window.RRHHDatos = (() => {
     ponerLocal(CLAVE_SESION, u.id);
     return yo();
   }
-  function salir() { yoId = null; olvidarCtx(); ponerLocal(CLAVE_SESION, null); if (REAL && sb) { escucharEmpresas([]); sb.auth.signOut().catch(() => null); } }
+  async function pedirClave(correo) {
+    const c = String(correo || '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c)) throw new Error('Escriba su correo completo.');
+    if (!REAL) return;
+    const { error } = await sb.auth.resetPasswordForEmail(c, { redirectTo: RRHH_URL });
+    if (error && (error.status === 0 || /fetch|network/i.test(error.name + ' ' + error.message))) throw new Error('No hay conexión con la base. Revise su internet e intente otra vez.');
+  }
+  const enRecuperacion = () => recupera;
+  function enlaceFallido() { const m = enlaceMalo; enlaceMalo = ''; return m; }
+  async function claveNueva(clave) {
+    if (!REAL || !sb) throw new Error('En la demo no se cambian contraseñas.');
+    if (String(clave || '').length < 8) throw new Error('La contraseña debe tener por lo menos 8 letras o números.');
+    const { error } = await sb.auth.updateUser({ password: String(clave) });
+    if (error) throw new Error(/different|same/i.test(error.message) ? 'Escriba una contraseña distinta de la que tenía.' : /weak|short|least|characters/i.test(error.message) ? 'Esa contraseña es muy sencilla. Use una más larga, con letras y números.' : /session|expired|jwt|token/i.test(error.message) ? 'El enlace ya venció. Pida otro en «¿Olvidaste tu contraseña?».' : error.message);
+    recupera = false;
+    olvidarCtx();
+    await sb.rpc('rrhh_hola').then(() => null, () => null);
+    return true;
+  }
+  function salir() { recupera = false; yoId = null; olvidarCtx(); ponerLocal(CLAVE_SESION, null); if (REAL && sb) { escucharEmpresas([]); sb.auth.signOut().catch(() => null); } }
   async function aceptarInvitacion(correo, codigo, clave, nombre) {
     if (!REAL) throw new Error('En la demo no hay invitaciones: use un usuario de prueba.');
     const c = String(correo || '').trim().toLowerCase();
@@ -963,5 +994,5 @@ window.RRHHDatos = (() => {
     { empleado: true, codigo: 'DEMO-01', nombres: 'Kevin Josué', pin: '111111', titulo: 'Empleado: Kevin (PIN temporal)', sub: 'La Espiga · cambia su PIN al entrar' }
   ];
 
-  return { vacantePublica, postular, iniciar, entrar, entrarEmpleado, dpiDemo, cambiarPin, generarPin, quitarPortal, portalDe, salir, yo, rol, listar, obtener, guardar, borrar, subirArchivo, verArchivo, invitar, altaEmpresa, reiniciar, escuchar, nitValido, ROLES, ETIQUETAS, CATALOGOS, PLANILLA, DEMO, demo: !REAL, real: REAL, aceptarInvitacion };
+  return { vacantePublica, postular, iniciar, entrar, entrarEmpleado, pedirClave, enRecuperacion, enlaceFallido, claveNueva, dpiDemo, cambiarPin, generarPin, quitarPortal, portalDe, salir, yo, rol, listar, obtener, guardar, borrar, subirArchivo, verArchivo, invitar, altaEmpresa, reiniciar, escuchar, nitValido, ROLES, ETIQUETAS, CATALOGOS, PLANILLA, DEMO, demo: !REAL, real: REAL, aceptarInvitacion };
 })();

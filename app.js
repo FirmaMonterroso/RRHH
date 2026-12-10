@@ -424,6 +424,9 @@
       const r = await D.iniciar();
       if (!r.guardaEnNavegador) aviso('Este navegador no deja guardar: la demo funciona, pero se borra al cerrar la pestaña.', 'aviso', 9000);
     } catch (e) { falla(e); }
+    const malo = D.enlaceFallido ? D.enlaceFallido() : '';
+    if (malo) aviso(esc(malo), 'aviso', 10000);
+    if (D.enRecuperacion && D.enRecuperacion()) S.recuperando = true;
     if (C.colores) Object.entries(C.colores).forEach(([v, x]) => document.documentElement.style.setProperty(v, x));
     S.yo = await D.yo().catch(() => null);
     D.escuchar(alCambiar);
@@ -463,6 +466,7 @@
     const p = partesRuta();
     if (p[0] === 'postular' && EXT.postular) { try { await EXT.postular(p); } catch (e) { falla(e); } return; }
     if (document.title !== C.nombre) document.title = C.nombre;
+    if (S.recuperando) { if (!document.getElementById('formEntrar')) pintarEntrada(); if (!S.ventanaClave) abrirClaveNueva(); return; }
     if (!S.yo) S.yo = await D.yo().catch(() => null);
     if (!S.yo && EN_ERP && D.demo) { try { await D.entrar('firma@monterroso.demo', 'demo'); } catch (e) { S.yo = null; } S.yo = await D.yo().catch(() => null); }
     if (!S.yo) { if (EN_ERP) { app.innerHTML = '<p class="rh-erp-espera">Abriendo tu sesión de RRHH…</p>'; alERP({ sinSesion: true }); return; } pintarEntrada(); return; }
@@ -544,7 +548,7 @@
     document.getElementById('verClave').onclick = ev => { const i = document.getElementById(emp ? 'ePin' : 'eClave'); i.type = i.type === 'password' ? 'text' : 'password'; ev.currentTarget.setAttribute('aria-label', i.type === 'password' ? 'Mostrar' : 'Ocultar'); };
     const cm = document.getElementById('cambiarModo'); if (cm) cm.onclick = () => { S.modoEntrada = emp ? 'usuario' : 'empleado'; pintarEntrada(); };
     const tc = document.getElementById('tengoCodigo'); if (tc) tc.onclick = abrirAceptar;
-    document.getElementById('olvide').onclick = () => aviso(emp ? 'Pídale a RRHH de su empresa un PIN nuevo. Al entrar con él, escoge el suyo.' : D.demo ? 'En la demo todas las contraseñas son <b>demo</b>. Con la base real llegará un correo para cambiarla.' : D.real ? 'Escríbale a la Firma Monterroso: le ayudan a cambiarla.' : 'Te mandamos un correo para cambiarla.', 'info', 7000);
+    document.getElementById('olvide').onclick = () => !emp && D.real ? abrirOlvide() : aviso(emp ? 'Pídale a RRHH de su empresa un PIN nuevo. Al entrar con él, escoge el suyo.' : D.demo ? 'En la demo todas las contraseñas son <b>demo</b>. Con la base real llegará un correo para cambiarla.' : D.real ? 'Escríbale a la Firma Monterroso: le ayudan a cambiarla.' : 'Te mandamos un correo para cambiarla.', 'info', 7000);
     app.querySelectorAll('.rh-demo-usuario').forEach(b => { b.onclick = async () => {
       const x = D.DEMO[Number(b.dataset.demo)];
       if (x.empleado) { S.modoEntrada = 'empleado'; pintarEntrada(); document.getElementById('eCodigo').value = x.codigo; document.getElementById('eDpi').value = await D.dpiDemo(x.nombres); document.getElementById('ePin').value = x.pin; }
@@ -786,6 +790,47 @@
     ventana({ titulo: 'Código de invitación', sub: esc(`Para ${nombre || correo}. Entrégueselo: no se vuelve a mostrar.`), ancho: 520,
       cuerpo: `<div class="rh-codigo-inv"><b class="m-cifra">${esc(codigo)}</b><small>Para ${esc(correo)} · vence en 14 días</small></div><p class="m-ayuda">Entra en ${esc(url)} con «Tengo un código de invitación» y crea su contraseña. Si se pierde, se invita otra vez y el código anterior deja de servir.</p>`,
       botones: [{ txt: 'Cerrar' }, { txt: 'WhatsApp', ico: 'telefono', clase: 'm-btn-secundario', titulo: 'Abre WhatsApp con las instrucciones y el código', accion: () => { window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank', 'noopener'); return false; } }, { txt: 'Copiar', ico: 'documento', clase: 'm-btn-primario', titulo: 'Copia las instrucciones con el código', accion: async () => { try { await navigator.clipboard.writeText(texto); aviso('Copiado.', 'exito', 2000); } catch (e) { aviso('No se pudo copiar: anótelo a mano.', 'aviso'); } return false; } }] });
+  }
+  function abrirOlvide() {
+    const pre = (document.getElementById('eCorreo') || {}).value || '';
+    ventana({ titulo: 'Cambiar la contraseña', sub: 'Le mandamos a su correo un enlace para escoger una contraseña nueva.', ancho: 460,
+      cuerpo: `<div class="rh-form rh-form-1">
+        <div class="m-campo"><label for="olCorreo">Su correo</label><input class="m-entrada" id="olCorreo" type="email" autocomplete="username" value="${esc(pre)}"><span class="m-ayuda">El mismo con el que entra a RRHH.</span></div>
+      </div>`,
+      botones: [{ txt: 'Cancelar', titulo: 'Cierra sin mandar nada' }, { txt: 'Mandar el enlace', clase: 'm-btn-primario', titulo: 'Manda a ese correo un enlace para cambiar la contraseña', accion: async v => {
+        try { await D.pedirClave(v.cuerpo.querySelector('#olCorreo').value); } catch (e) { falla(e); return false; }
+        aviso('Si ese correo tiene cuenta en RRHH, en unos minutos le llega un enlace para cambiar la contraseña. Revise también el correo no deseado.', 'exito', 10000);
+      } }] });
+  }
+  function abrirClaveNueva() {
+    const v = ventana({ titulo: 'Escoja su contraseña nueva', sub: 'Viene del enlace del correo. Al guardarla entra a RRHH.', ancho: 460,
+      cuerpo: `<div class="rh-form rh-form-1">
+        <div class="m-campo"><label for="cnClave">Contraseña nueva</label><div class="m-clave"><input class="m-entrada" id="cnClave" type="password" autocomplete="new-password"><button type="button" id="cnVer" title="Mostrar u ocultar la contraseña" aria-label="Mostrar contraseña">${svg('ojo')}</button></div><span class="m-ayuda">Por lo menos 8 letras o números.</span></div>
+        <div class="m-campo"><label for="cnOtra">Escríbala otra vez</label><input class="m-entrada" id="cnOtra" type="password" autocomplete="new-password"></div>
+      </div>`,
+      botones: [{ txt: 'Cancelar', titulo: 'No cambia la contraseña y vuelve a la entrada' }, { txt: 'Guardar y entrar', clase: 'm-btn-primario', titulo: 'Guarda la contraseña nueva y entra a RRHH', accion: async v => {
+        const a = v.cuerpo.querySelector('#cnClave').value, b = v.cuerpo.querySelector('#cnOtra').value;
+        if (a.length < 8) { aviso('La contraseña debe tener por lo menos 8 letras o números.', 'aviso'); return false; }
+        if (a !== b) { aviso('Las dos contraseñas no son iguales. Escríbalas otra vez.', 'aviso'); return false; }
+        try { await D.claveNueva(a); } catch (e) { falla(e); return false; }
+        S.recuperando = false;
+        S.yo = await D.yo().catch(() => null);
+        if (S.yo) { aviso('Listo, su contraseña quedó cambiada.', 'exito', 4500); ir(await rutaInicial()); return; }
+        D.salir();
+        aviso('Su contraseña quedó cambiada. Entre con su correo y la contraseña nueva.', 'exito', 8000);
+        ir('#/entrar');
+      } }],
+      alAbrir: w => { w.cuerpo.querySelector('#cnVer').onclick = ev => { const t = w.cuerpo.querySelector('#cnClave').type === 'password' ? 'text' : 'password'; w.cuerpo.querySelectorAll('#cnClave, #cnOtra').forEach(i => { i.type = t; }); ev.currentTarget.setAttribute('aria-label', t === 'password' ? 'Mostrar contraseña' : 'Ocultar contraseña'); }; } });
+    S.ventanaClave = v;
+    v.alCerrar = () => {
+      S.ventanaClave = null;
+      if (!S.recuperando) return;
+      S.recuperando = false;
+      S.yo = null;
+      D.salir();
+      aviso('No se cambió la contraseña. Si la necesita, pida otro enlace en «¿Olvidaste tu contraseña?».', 'info', 7000);
+      ir('#/entrar');
+    };
   }
   function abrirAceptar() {
     ventana({ titulo: 'Tengo un código de invitación', sub: 'Con el código que le dio su empresa o la firma crea su contraseña.', ancho: 480,
