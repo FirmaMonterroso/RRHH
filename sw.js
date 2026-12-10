@@ -1,4 +1,4 @@
-const CACHE = 'monterroso-rrhh-0.12.0';
+const CACHE = 'monterroso-rrhh-0.13.0';
 const BASE = ['./', 'index.html', 'rrhh.css', 'componentes.css', 'config.js', 'datos.js', 'app.js', 'buscador.js', 'pdf.js', 'planilla.js', 'prestaciones.js', 'igss.js', 'libros.js', 'documentos.js', 'tiempo.js', 'portal.js', 'indicadores.js', 'asistente.js', 'evaluaciones.js', 'reclutamiento.js', 'manifest.webmanifest', 'marca/monterroso-tokens.css', 'marca/monterroso-base.css', 'marca/monterroso-temas.js', 'marca/logo-am.png', 'marca/logo-firma-hd.png', 'marca/iconos/icono-192.png', 'marca/iconos/icono-32.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

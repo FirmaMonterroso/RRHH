@@ -879,7 +879,13 @@ window.RRHHDatos = (() => {
 
   async function dpiDemo(nombres) { const e = (await todos('empleados')).find(x => x.nombres === nombres); return e ? e.dpi : ''; }
   async function generarPin(empleado_id) {
-    if (REAL) soloDemo('El PIN del portal');
+    if (REAL) {
+      const e = await uno('empleados', empleado_id);
+      const { data, error } = await sb.rpc('rrhh_dar_pin', { p_empleado: empleado_id });
+      if (error) throw errNube(error);
+      avisar({ tabla: 'membresias', empresa_id: e ? e.empresa_id : null }, true);
+      return String(data);
+    }
     const ctx = await contexto();
     const e = await uno('empleados', empleado_id);
     if (!e || !puedeTrabajar(ctx, e.empresa_id)) throw new Error('Solo RRHH o el administrador dan el PIN.');
@@ -895,7 +901,13 @@ window.RRHHDatos = (() => {
     return pin;
   }
   async function quitarPortal(empleado_id) {
-    if (REAL) soloDemo('El acceso al portal');
+    if (REAL) {
+      const e = await uno('empleados', empleado_id);
+      const { error } = await sb.rpc('rrhh_quitar_portal', { p_empleado: empleado_id });
+      if (error) throw errNube(error);
+      avisar({ tabla: 'membresias', empresa_id: e ? e.empresa_id : null }, true);
+      return;
+    }
     const ctx = await contexto();
     const e = await uno('empleados', empleado_id);
     if (!e || !puedeTrabajar(ctx, e.empresa_id)) throw new Error('Solo RRHH o el administrador.');
@@ -904,18 +916,28 @@ window.RRHHDatos = (() => {
     avisar({ tabla: 'membresias', empresa_id: e.empresa_id }, true);
   }
   async function portalDe(empresa_id) {
-    if (REAL) return [];
+    if (REAL) {
+      const { data, error } = await sb.rpc('rrhh_portal_de', { p_empresa: empresa_id });
+      if (error) throw errNube(error);
+      return (data || []).map(x => ({ empleado_id: x.empleado_id, activo: x.activo !== false, temporal: !!x.temporal, dado: x.dado || '', ultima: x.ultima || '', bloqueado: !!x.bloqueado }));
+    }
     const ctx = await contexto();
     if (!puedeTrabajar(ctx, empresa_id)) return [];
     const us = await todos('usuarios');
     return (await todos('membresias')).filter(m => m.empresa_id === empresa_id && m.rol === 'empleado').map(m => { const u = us.find(x => x.id === m.usuario_id) || {}; return { empleado_id: m.empleado_id, activo: m.activo !== false, temporal: !!u.pin_temporal, dado: u.pin_dado || m.desde, ultima: u.ultima_entrada || '' }; });
   }
   async function entrarEmpleado(codigo, dpi, pin) {
-    if (REAL) soloDemo('La entrada del empleado');
-    const c = String(codigo || '').trim().toUpperCase(), d = String(dpi || '').replace(/\D/g, ''), p = String(pin || '').trim();
+    const c = String(codigo || '').replace(/\s+/g, '').toUpperCase(), d = String(dpi || '').replace(/\D/g, ''), p = String(pin || '').trim();
+    if (!c) throw new Error('Escriba el código de la empresa. Está en la hojita que le dio RRHH.');
+    if (d.length !== 9 && d.length !== 13) throw new Error('Escriba los primeros 9 números de su DPI.');
+    if (!/^\d{6}$/.test(p)) throw new Error('El PIN lleva 6 números.');
+    if (REAL) return entrarEmpleadoNube(c, d, p);
     const emp = (await todos('empresas')).find(x => String(x.codigo_firma || '').toUpperCase() === c);
-    if (!emp) throw new Error('No hay una empresa con ese código.');
-    const e = (await todos('empleados')).find(x => x.empresa_id === emp.id && x.dpi === d && x.estado !== 'baja');
+    if (!emp) throw new Error('No hay una empresa con ese código. Revíselo en su hojita.');
+    const dpiDe = x => String(x.dpi || '').replace(/\D/g, '');
+    const hay = (await todos('empleados')).filter(x => x.empresa_id === emp.id && x.estado !== 'baja' && dpiDe(x).slice(0, 9) === d.slice(0, 9) && (d.length === 9 || dpiDe(x) === d));
+    if (hay.length > 1) throw new Error('Escriba su DPI completo (los 13 números).');
+    const e = hay[0];
     const u = e ? await uno('usuarios', 'u-e-' + e.id) : null;
     const ms = u ? (await todos('membresias')).find(m => m.usuario_id === u.id && m.empresa_id === emp.id && m.activo !== false) : null;
     if (!e || !u || !ms) throw new Error('El DPI o el PIN no coinciden, o todavía no tiene acceso al portal. Pídale su PIN a RRHH.');
@@ -932,8 +954,34 @@ window.RRHHDatos = (() => {
     ponerLocal(CLAVE_SESION, u.id);
     return yo();
   }
+  const ERR_PORTAL = {
+    empresa: 'No hay una empresa con ese código. Revíselo en su hojita.',
+    dpi: 'Escriba los primeros 9 números de su DPI.',
+    varios: 'Escriba su DPI completo (los 13 números).',
+    pin: 'El DPI o el PIN no coinciden, o todavía no tiene acceso al portal. Pídale su PIN a RRHH.',
+    sin_acceso: 'El DPI o el PIN no coinciden, o todavía no tiene acceso al portal. Pídale su PIN a RRHH.',
+    bloqueado: 'Demasiados intentos. Espere 5 minutos o pídale un PIN nuevo a RRHH.',
+    datos: 'Escriba el código de la empresa, su DPI y su PIN de 6 números.'
+  };
+  async function entrarEmpleadoNube(c, d, p) {
+    let r;
+    try { r = await sb.functions.invoke('rrhh_portal', { body: { codigo: c, dpi: d, pin: p } }); } catch (err) { r = { error: err }; }
+    const x = r && r.data;
+    if (x && x.error) throw new Error(ERR_PORTAL[x.error] || 'No se pudo entrar. Intente otra vez en un momento.');
+    if (!x || !x.access_token) throw new Error(r && r.error && /fetch|network|Failed/i.test(String(r.error.message || r.error)) ? 'No hay conexión con la base. Revise su internet e intente otra vez.' : 'No se pudo entrar. Intente otra vez en un momento.');
+    const s = await sb.auth.setSession({ access_token: x.access_token, refresh_token: x.refresh_token });
+    if (s.error || !s.data.user) throw new Error('No se pudo abrir la sesión. Intente otra vez.');
+    yoId = s.data.user.id; olvidarCtx();
+    const { error } = await sb.rpc('rrhh_hola'); if (error) throw errNube(error);
+    return yo();
+  }
   async function cambiarPin(actual, nuevo) {
-    if (REAL) soloDemo('El cambio de PIN');
+    if (REAL) {
+      const { error } = await sb.rpc('rrhh_cambiar_pin', { p_actual: String(actual || ''), p_nuevo: String(nuevo || '') });
+      if (error) throw errNube(error);
+      olvidarCtx();
+      return true;
+    }
     const ctx = await contexto();
     const u = await uno('usuarios', ctx.u.id);
     if (!u || u.tipo !== 'empleado') throw new Error('Solo para el portal del empleado.');
@@ -994,5 +1042,5 @@ window.RRHHDatos = (() => {
     { empleado: true, codigo: 'DEMO-01', nombres: 'Kevin Josué', pin: '111111', titulo: 'Empleado: Kevin (PIN temporal)', sub: 'La Espiga · cambia su PIN al entrar' }
   ];
 
-  return { vacantePublica, postular, iniciar, entrar, entrarEmpleado, pedirClave, enRecuperacion, enlaceFallido, claveNueva, dpiDemo, cambiarPin, generarPin, quitarPortal, portalDe, salir, yo, rol, listar, obtener, guardar, borrar, subirArchivo, verArchivo, invitar, altaEmpresa, reiniciar, escuchar, nitValido, ROLES, ETIQUETAS, CATALOGOS, PLANILLA, DEMO, demo: !REAL, real: REAL, aceptarInvitacion };
+  return { vacantePublica, postular, iniciar, entrar, entrarEmpleado, pedirClave, enRecuperacion, enlaceFallido, claveNueva, dpiDemo, cambiarPin, generarPin, quitarPortal, portalDe, salir, yo, rol, listar, obtener, guardar, borrar, subirArchivo, verArchivo, invitar, altaEmpresa, reiniciar, escuchar, nitValido, ROLES, ETIQUETAS, CATALOGOS, PLANILLA, DEMO, demo: !REAL, real: REAL, aceptarInvitacion, urlPortal: () => REAL ? RRHH_URL : location.origin + location.pathname };
 })();

@@ -281,17 +281,18 @@
     X.accesos = acc; X.solsAdm = sols;
   }
   function hojaPin(e, pin) {
-    const url = location.origin + location.pathname;
+    const url = D.urlPortal();
     return `<article class="rh-documento rh-hoja-pin"><header class="d-cabeza"><b class="d-emp">${esc(S.emp.comercial || S.emp.nombre)}</b><div class="d-emp-datos"><b>Portal del empleado</b><small>${esc(C.nombre)}</small></div></header>
       <h1 class="d-titulo">Su acceso al portal</h1>
       <div class="d-cuerpo"><p><b>${esc(nombreDe(e))}</b>, con este acceso ve sus boletas, pide vacaciones, permisos y constancias, y marca su entrada y salida desde el celular.</p>
-      <p>1. Abra <b>${esc(url)}</b> en su celular.<br>2. Toque «Soy empleado: entrar con DPI y PIN».<br>3. Escriba el código de la empresa <b>${esc(S.emp.codigo_firma || '')}</b>, su DPI y este PIN:</p>
+      <p>1. Abra <b>${esc(url)}</b> en su celular.<br>2. Toque «Soy empleado: entrar con DPI y PIN».<br>3. Escriba el código de la empresa <b>${esc(S.emp.codigo_firma || '')}</b>, los primeros 9 números de su DPI y este PIN:</p>
       <p class="rh-pin-grande">${esc(pin.replace(/(\d{3})(\d{3})/, '$1 $2'))}</p>
       <p>Al entrar la primera vez escoge su propio PIN. No se lo diga a nadie. Si lo olvida, pídale uno nuevo a RRHH.</p></div>
       <footer class="d-pie">Entregado el ${esc(A.fechaLarga(hoyISO()))}</footer></article>`;
   }
   async function darPin(e) {
     if (!e) return;
+    if (!S.emp.codigo_firma) { aviso('Primero ponga el código de la empresa: va en la hojita del PIN.', 'aviso', 5000); ponerCodigo(); return; }
     const ya = X.accesos.find(a => a.empleado_id === e.id && a.activo);
     if (ya && !(await confirmar(`${esc(nombreDe(e))} ya tiene acceso. Si le da un PIN nuevo, el anterior deja de servir.`, { si: 'Dar PIN nuevo', titulo: 'PIN nuevo' }))) return;
     try {
@@ -301,7 +302,7 @@
     } catch (err) { falla(err); }
   }
   function cargarQR() { if (window.qrcode) return Promise.resolve(window.qrcode); return new Promise((ok, mal) => { const s = document.createElement('script'); s.src = 'lib/qrcode.min.js'; s.onload = () => ok(window.qrcode); s.onerror = () => mal(new Error('No se pudo abrir el armador de QR.')); document.head.appendChild(s); }); }
-  const urlQR = suc => `${location.origin}${location.pathname}#/portal/qr/${encodeURIComponent(S.emp.codigo_firma || '')}/${encodeURIComponent(suc.qr_token)}`;
+  const urlQR = suc => `${D.urlPortal()}#/portal/qr/${encodeURIComponent(S.emp.codigo_firma || '')}/${encodeURIComponent(suc.qr_token)}`;
   async function qrSVG(texto) { const q = await cargarQR(); const c = q(0, 'M'); c.addData(texto); c.make(); return c.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); }
   async function hojaQR(suc) {
     return `<article class="rh-documento rh-hoja-qr"><header class="d-cabeza"><b class="d-emp">${esc(S.emp.comercial || S.emp.nombre)}</b><div class="d-emp-datos"><b>${esc(suc.nombre)}</b><small>${esc(suc.direccion || '')}</small></div></header>
@@ -309,19 +310,59 @@
       <div class="d-cuerpo"><p>Abra la cámara de su celular, apunte a este código y toque el enlace. Si no ha entrado al portal, entre con su DPI y PIN y la marca se guarda sola.</p></div><footer class="d-pie">${esc(C.nombre)}</footer></article>`;
   }
 
+  async function ponerCodigo() {
+    let sug = S.emp.codigo_firma || '';
+    if (!sug && A.clientesFirma && S.emp.nit) { try { const l = await A.clientesFirma(); const c = l.find(x => A.nitLimpio(x.nit) === A.nitLimpio(S.emp.nit)); if (c && c.codigo_firma) sug = c.codigo_firma; } catch (err) { sug = ''; } }
+    ventana({ titulo: 'Código de la empresa', sub: 'Lo escriben los empleados para entrar a su portal y va en los códigos QR.', ancho: 480,
+      cuerpo: `<div class="rh-form rh-form-1">${campoHTML({ k: 'codigo_firma', l: 'Código', ph: 'AUD-029', ayuda: sug && !S.emp.codigo_firma ? 'Es el ID de este cliente en la firma. Lo puede cambiar.' : 'Letras, números y guiones' }, sug)}</div>${S.emp.codigo_firma ? '<p class="m-ayuda">Si lo cambia, las hojitas y los QR impresos con el código anterior dejan de servir: hay que imprimirlos otra vez.</p>' : ''}`,
+      botones: [{ txt: 'Cancelar' }, { txt: 'Guardar', clase: 'm-btn-primario', titulo: 'Guarda el código de la empresa', accion: async v => {
+        const c = String(v.cuerpo.querySelector('[name=codigo_firma]').value || '').replace(/\s+/g, '').toUpperCase();
+        if (!/^[A-Z0-9-]{3,20}$/.test(c)) { aviso('Escriba de 3 a 20 letras, números o guiones.', 'aviso'); return false; }
+        if (D.demo && (await D.listar('empresas')).some(x => x.id !== S.emp.id && String(x.codigo_firma || '').toUpperCase() === c)) { aviso('El código ' + esc(c) + ' ya lo tiene otra empresa. Escriba otro.', 'aviso'); return false; }
+        await D.guardar('empresas', { id: S.emp.id, codigo_firma: c });
+        S.emp.codigo_firma = c;
+        aviso('Código guardado: los empleados escriben <b>' + esc(c) + '</b>.', 'exito', 3500);
+        pintar(false);
+      } }] });
+  }
+  function pasosPortal() {
+    const act = S.empleados.filter(e => e.estado !== 'baja');
+    const conAcc = X.accesos.filter(a => a.activo && act.some(e => e.id === a.empleado_id));
+    const entraron = conAcc.filter(a => !a.temporal || a.ultima);
+    const pend = X.solsAdm.filter(x => x.estado === 'pendiente').length;
+    const sucs = (S.cat.sucursales || []).filter(x => x.activo !== false);
+    const sinUb = sucs.filter(x => x.lat === '' || x.lat == null).length;
+    const cod = S.emp.codigo_firma || '';
+    const dir = D.urlPortal().replace(/^https?:\/\//, '').replace(/\/$/, '');
+    const listos = [!!cod, act.length > 0 && conAcc.length === act.length, conAcc.length > 0 && entraron.length === conAcc.length, conAcc.length > 0 && !pend, !!cod && sucs.length > 0 && !sinUb];
+    const todo = listos.every(Boolean);
+    if (X.pasos === undefined) X.pasos = !todo;
+    if (!X.pasos) return `<div class="rh-pp-mini">${todo ? `<span>${svg('alta')}Todo listo en el portal.</span>` : '<span>Faltan pasos para que el portal funcione.</span>'}<button type="button" class="m-btn m-btn-sm m-btn-secundario" data-pasos="1" title="Muestra los pasos del portal">Cómo funciona</button></div>`;
+    const b = (txt, attr, t) => `<button type="button" class="m-btn m-btn-sm m-btn-secundario" ${attr} title="${esc(t)}">${esc(txt)}</button>`;
+    const paso = (i, titulo, texto, boton) => `<li class="rh-pp${listos[i] ? ' rh-pp-listo' : ''}"><span class="rh-pp-n" aria-hidden="true">${listos[i] ? svg('alta') : i + 1}</span><div class="rh-pp-txt"><b>${titulo}</b><span>${texto}</span></div>${boton || ''}</li>`;
+    return `<section class="m-tarjeta rh-pp" aria-label="Cómo funciona el portal"><div class="rh-pp-cab"><h2 class="m-seccion-titulo">Cómo funciona</h2>${b('Esconder', 'data-pasos="0"', 'Esconde estos pasos')}</div><ol class="rh-pp-lista">
+      ${paso(0, 'Código de la empresa', cod ? `Los empleados escriben <b>${esc(cod)}</b>.` : '<span class="rh-neg">Falta.</span> Sin él nadie entra y los QR no sirven.', b(cod ? 'Cambiar' : 'Poner el código', 'data-pcod', cod ? 'Cambia el código de la empresa' : 'Pone el código que escriben los empleados'))}
+      ${paso(1, 'Dar el PIN en «Accesos»', `${conAcc.length} de ${act.length} ${act.length === 1 ? 'persona tiene' : 'personas tienen'} PIN. Al darlo sale una hojita con los pasos para entregársela.`, b('Ir a Accesos', 'data-padm="accesos"', 'Abre Accesos para dar el PIN'))}
+      ${paso(2, 'Cada persona entra en su celular', `Abre <b>${esc(dir)}</b>, toca «Soy empleado», escribe el código, los primeros 9 números de su DPI y su PIN. La primera vez escoge su propio PIN.${conAcc.length ? ` Ya ${entraron.length === 1 ? 'entró' : 'entraron'} ${entraron.length} de ${conAcc.length}.` : ''}`)}
+      ${paso(3, 'Lo que piden llega a «Solicitudes»', `Vacaciones, permisos, constancias y cambios de datos. ${pend ? `<b>${pend} por resolver.</b>` : 'Nada pendiente.'}`, b('Ver solicitudes', 'data-padm="solicitudes"', 'Abre las solicitudes'))}
+      ${paso(4, 'Un QR en cada sucursal', `Imprima el de cada sucursal y péguelo en la entrada: con la cámara marcan su entrada y salida.${sinUb ? ` <span class="rh-neg">${sinUb} ${sinUb === 1 ? 'sucursal sin ubicación' : 'sucursales sin ubicación'}.</span>` : ''}`, b('Códigos QR', 'data-padm="qr"', 'Abre los códigos QR por sucursal'))}
+    </ol></section>`;
+  }
   function pantallaPortalAdmin() {
     const tabs = [['solicitudes', 'Solicitudes'], ['accesos', 'Accesos'], ['qr', 'Códigos QR']];
     const pend = X.solsAdm.filter(x => x.estado === 'pendiente');
     luego(async () => {
       document.querySelectorAll('[data-padm]').forEach(b => { b.onclick = () => { X.adm = b.dataset.padm; pintar(false); }; });
+      document.querySelectorAll('[data-pasos]').forEach(b => { b.onclick = () => { X.pasos = b.dataset.pasos === '1'; pintar(false); }; });
+      document.querySelectorAll('[data-pcod]').forEach(b => { b.onclick = () => ponerCodigo(); });
       document.querySelectorAll('[data-dpin]').forEach(b => { b.onclick = () => darPin(S.empleados.find(e => e.id === b.dataset.dpin)); });
       document.querySelectorAll('[data-qacc]').forEach(b => { b.onclick = async () => { const e = S.empleados.find(x => x.id === b.dataset.qacc); if (e && await confirmar(`${esc(nombreDe(e))} ya no podrá entrar al portal. Se le puede volver a dar un PIN.`, { si: 'Quitar acceso', peligro: true })) { await D.quitarPortal(e.id).catch(falla); aviso('Acceso quitado.', 'exito', 2500); } }; });
       document.querySelectorAll('[data-sres]').forEach(b => { b.onclick = () => { const [a, k] = b.dataset.sres.split('|'); resolverSol(X.solsAdm.find(x => x.id === k), a); }; });
       document.querySelectorAll('[data-qrimp]').forEach(b => { b.onclick = async () => { const s = (S.cat.sucursales || []).find(x => x.id === b.dataset.qrimp); if (s) window.RRHHDocumentos.imprimirDocs([await hojaQR(s)]); }; });
       for (const el of document.querySelectorAll('[data-qrimg]')) { const s = (S.cat.sucursales || []).find(x => x.id === el.dataset.qrimg); if (s && s.qr_token) { try { el.innerHTML = await qrSVG(urlQR(s)); } catch (err) { el.textContent = urlQR(s); } } }
     });
-    const cab = encabezado(esc(S.emp.nombre), 'Portal del empleado', 'Cada persona entra desde su celular con el código de la empresa, su DPI y su PIN: ve sus boletas, pide vacaciones, permisos y constancias, corrige sus datos y marca su asistencia.');
-    const barra = `<div class="m-tarjeta rh-barra-planilla"><div class="rh-chips" role="tablist">${tabs.map(([k, t]) => `<button type="button" class="m-chip" data-padm="${k}" aria-pressed="${X.adm === k}" title="${esc(t)}">${esc(t)}${k === 'solicitudes' && pend.length ? ` <span class="m-cuenta">${pend.length}</span>` : ''}</button>`).join('')}</div><span class="m-texto-suave">Código de la empresa: <b>${esc(S.emp.codigo_firma || '—')}</b></span></div>`;
+    const cab = encabezado(esc(S.emp.nombre), 'Portal del empleado', 'Cada persona entra desde su celular con el código de la empresa, los primeros 9 números de su DPI y su PIN: ve sus boletas, pide vacaciones, permisos y constancias, corrige sus datos y marca su asistencia.') + pasosPortal();
+    const barra = `<div class="m-tarjeta rh-barra-planilla"><div class="rh-chips" role="tablist">${tabs.map(([k, t]) => `<button type="button" class="m-chip" data-padm="${k}" aria-pressed="${X.adm === k}" title="${esc(t)}">${esc(t)}${k === 'solicitudes' && pend.length ? ` <span class="m-cuenta">${pend.length}</span>` : ''}</button>`).join('')}</div>${S.emp.codigo_firma ? `<span class="m-texto-suave">Código de la empresa: <b>${esc(S.emp.codigo_firma)}</b></span>` : `<button type="button" class="m-btn m-btn-sm m-btn-secundario" data-pcod title="Pone el código que escriben los empleados"><span class="rh-neg">Falta el código de la empresa</span></button>`}</div>`;
     if (X.adm === 'accesos') {
       const act = S.empleados.filter(e => e.estado !== 'baja').sort((a, b) => nombreDe(a).localeCompare(nombreDe(b), 'es'));
       return cab + barra + `<div class="m-tarjeta rh-lista">${window.RRHHBuscador.caja('buscarAccesos', 'Buscar por nombre o código', act.length)}<ul class="rh-filas">${act.map(e => { const a = X.accesos.find(x => x.empleado_id === e.id); const st = !a || !a.activo ? ['Sin acceso', 'rh-sin'] : a.temporal ? ['PIN temporal', 'pendiente'] : ['Activo', 'aprobado']; return `<li><span class="m-avatar rh-avatar">${esc(iniciales(nombreDe(e)))}</span><span class="rh-fila-txt"><b>${esc(nombreDe(e))}</b><small>${esc(e.codigo || '')}${e.dpi ? ' · DPI ' + esc(e.dpi) : ' · sin DPI: no puede entrar'}${a && a.ultima ? ' · entró el ' + fecha(a.ultima) : ''}</small></span><span class="m-estado ${st[1]}">${st[0]}</span><span class="rh-botones rh-botones-fila"><button type="button" class="m-chip-accion" data-dpin="${esc(e.id)}" title="${a && a.activo ? 'Le da un PIN temporal nuevo' : 'Le da acceso con un PIN temporal'}" ${e.dpi ? '' : 'disabled'}>${a && a.activo ? 'PIN nuevo' : 'Dar PIN'}</button>${a && a.activo ? `<button type="button" class="m-icono-btn" data-qacc="${esc(e.id)}" title="Quitar su acceso al portal" aria-label="Quitar acceso">${svg('candado')}</button>` : ''}</span></li>`; }).join('')}</ul></div>`;

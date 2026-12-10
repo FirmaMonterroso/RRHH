@@ -537,7 +537,7 @@
     const demo = D.demo ? `<details class="rh-demo-entrar"><summary title="Usuarios de prueba de la demo">Entrar con un usuario de prueba</summary><div class="rh-demo-lista">${D.DEMO.map((x, i) => `<button type="button" class="rh-demo-usuario" data-demo="${i}" title="Llena los datos de ${esc(x.titulo)}"><b>${esc(x.titulo)}</b><small>${esc(x.sub)}</small></button>`).join('')}</div></details>` : '';
     const campos = emp ? `
           <div class="m-campo"><label for="eCodigo">Código de la empresa</label><input class="m-entrada" id="eCodigo" autocomplete="organization" autocapitalize="characters" value="${esc(qr ? decodeURIComponent(qr[1]) : '')}" required></div>
-          <div class="m-campo"><label for="eDpi">DPI</label><input class="m-entrada" id="eDpi" inputmode="numeric" autocomplete="username" maxlength="15" required></div>
+          <div class="m-campo"><label for="eDpi">DPI: los primeros 9 números</label><input class="m-entrada" id="eDpi" inputmode="numeric" autocomplete="username" maxlength="16" placeholder="Sin el departamento ni el municipio" required></div>
           <div class="m-campo"><label for="ePin">PIN</label><div class="m-clave"><input class="m-entrada" id="ePin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" required><button type="button" id="verClave" title="Mostrar u ocultar el PIN" aria-label="Mostrar PIN">${svg('ojo')}</button></div><span class="m-ayuda">Los 6 números que le dio RRHH.</span></div>` : `
           <div class="m-campo"><label for="eCorreo">Correo</label><input class="m-entrada" id="eCorreo" type="email" autocomplete="username" required></div>
           <div class="m-campo"><label for="eClave">Contraseña</label><div class="m-clave"><input class="m-entrada" id="eClave" type="password" autocomplete="current-password" required><button type="button" id="verClave" title="Mostrar u ocultar la contraseña" aria-label="Mostrar contraseña">${svg('ojo')}</button></div></div>`;
@@ -549,7 +549,7 @@
           <div><div class="m-etiqueta">${esc(C.nombre)}${emp ? ' · Portal del empleado' : ''}</div><h1 class="m-titulo-3">${emp ? (qr ? 'Entre para marcar' : 'Hola de nuevo') : 'Bienvenido de nuevo'}</h1></div>
           ${campos}
           <button class="m-btn m-btn-primario" type="submit" title="${emp ? 'Entrar al portal del empleado' : 'Entrar a ' + esc(C.nombre)}">Entrar</button>
-          ${D.real ? `<button type="button" class="m-btn m-btn-secundario" id="tengoCodigo" title="Para quien recibió un código de invitación">Tengo un código de invitación</button>` : `<button type="button" class="m-btn m-btn-secundario" id="cambiarModo" title="${emp ? 'Para administradores, RRHH y jefes' : 'Para ver sus boletas, pedir vacaciones y marcar'}">${emp ? 'Entrar con correo y contraseña' : 'Soy empleado: entrar con DPI y PIN'}</button>`}
+          <button type="button" class="m-btn m-btn-secundario" id="cambiarModo" title="${emp ? 'Para administradores, RRHH y jefes' : 'Para ver sus boletas, pedir vacaciones y marcar'}">${emp ? 'Entrar con correo y contraseña' : 'Soy empleado: entrar con DPI y PIN'}</button>${D.real && !emp ? `<button type="button" class="m-btn m-btn-secundario" id="tengoCodigo" title="Para quien recibió un código de invitación">Tengo un código de invitación</button>` : ''}
           <p class="m-acceso-pie">Recursos Humanos · un servicio de la ${esc(C.firma)} · <button type="button" class="rh-olvide" id="olvide" title="${emp ? 'Qué hacer si olvidó su PIN' : 'Cómo recuperar la contraseña'}">${emp ? '¿Olvidó su PIN?' : '¿Olvidaste tu contraseña?'}</button></p>
           ${demo}
           ${D.demo ? `<p class="m-acceso-pie">Demo con datos inventados: lo que hagas se guarda solo en este navegador. <button type="button" class="rh-olvide" id="reiniciarDemo" title="Borra lo que hiciste y vuelve a los datos de ejemplo">Reiniciar demo</button></p>` : ''}
@@ -802,6 +802,7 @@
 
   const CAMPOS_EMPRESA = [
     { k: 'nombre', l: 'Razón social', req: 1, ancho: 1 }, { k: 'comercial', l: 'Nombre comercial' }, { k: 'nit', l: 'NIT', ph: '1234567-8' },
+    { k: 'codigo_firma', l: 'Código del portal', ph: 'AUD-029', ayuda: 'Lo escriben los empleados para entrar a su portal; también va en los QR' },
     { k: 'patronal_igss', l: 'Número patronal (IGSS)', num: 1 }, { k: 'telefono', l: 'Teléfono', num: 1 }, { k: 'direccion', l: 'Dirección', ancho: 1 },
     { k: 'correo', l: 'Correo de la empresa', tipo: 'correo' }, { k: 'contacto_igss', l: 'Contacto para el IGSS', ayuda: 'Nombre de quien atiende en el centro de trabajo' },
     { k: 'zona_igss', l: 'Zona (IGSS)', num: 1, ayuda: 'Solo el número' }, { k: 'departamento_igss', l: 'Departamento (IGSS)', tipo: 'igss', cat: 'dep', cuenta: 'departamento|departamentos', ayuda: 'Escriba el código o el nombre' }, { k: 'municipio_igss', l: 'Municipio (IGSS)', tipo: 'igss', cat: 'mun', cuenta: 'municipio|municipios', ayuda: 'Solo los del departamento escogido' }, { k: 'actividad_igss', l: 'Actividad económica (IGSS)', tipo: 'igss', cat: 'act', cuenta: 'actividad|actividades', ayuda: 'Escriba el código o parte del nombre', ancho: 1 },
@@ -910,6 +911,7 @@
     pon('nombre', razon);
     pon('comercial', c.comercial || (c.nombre && c.nombre !== razon ? c.nombre : ''));
     pon('nit', c.nit);
+    pon('codigo_firma', c.codigo_firma);
     pon('patronal_igss', String(c.patronal || '').replace(/\D/g, ''));
     pon('telefono', c.telefono);
     pon('direccion', c.direccion);
@@ -937,6 +939,7 @@
         <p class="m-ayuda">${D.demo ? 'En la demo no se manda correo: la persona entra con ese correo y la contraseña demo.' : 'Le sale un código de invitación para entregárselo. Con él crea su contraseña.'}</p>`,
       botones: [{ txt: 'Cancelar' }, { txt: 'Dar de alta', clase: 'm-btn-primario', ico: 'alta', titulo: 'Crea la empresa con sus catálogos básicos e invita al administrador', accion: async v => {
         const f = leerForm(v.cuerpo, CAMPOS_EMPRESA), a = leerForm(v.cuerpo, admin);
+        if (f.codigo_firma != null) f.codigo_firma = String(f.codigo_firma).replace(/\s+/g, '').toUpperCase();
         if (!f.nombre) { aviso('Escribe la razón social.', 'aviso'); return false; }
         if (f.nit && !D.nitValido(f.nit)) aviso('El NIT no pasa la verificación de su dígito. Se guardó igual; revísalo.', 'aviso', 7000);
         const e = await D.altaEmpresa(f, a.admin_correo ? { nombre: a.admin_nombre, correo: a.admin_correo } : null);
@@ -1832,6 +1835,7 @@
       cuerpo: `<div class="rh-form">${CAMPOS_EMPRESA.filter(c => c.k !== 'paquete' || S.yo.firma).map(c => campoHTML(c, S.emp[c.k], S.emp)).join('')}</div>${S.yo.firma ? '' : '<p class="m-ayuda">El paquete lo cambia la firma.</p>'}`,
       botones: [{ txt: 'Cancelar' }, { txt: 'Guardar', clase: 'm-btn-primario', accion: async v => {
         const f = leerForm(v.cuerpo, CAMPOS_EMPRESA.filter(c => c.k !== 'paquete' || S.yo.firma));
+        if (f.codigo_firma != null) f.codigo_firma = String(f.codigo_firma).replace(/\s+/g, '').toUpperCase();
         if (!f.nombre) { aviso('La razón social no puede quedar vacía.', 'aviso'); return false; }
         if (f.nit && !D.nitValido(f.nit)) aviso('El NIT no pasa la verificación de su dígito. Se guardó igual; revísalo.', 'aviso', 7000);
         await D.guardar('empresas', { id: S.emp.id, ...f });
@@ -1850,6 +1854,6 @@
     regalo: '<rect x="3" y="8" width="18" height="5" rx="1.5"/><path d="M5 13v8h14v-8"/><path d="M12 8v13"/><path d="M12 8c-1.5-3-5-3.5-5-1.2C7 8 9 8 12 8Zm0 0c1.5-3 5-3.5 5-1.2C17 8 15 8 12 8Z"/>',
     pasivo: '<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>'
   });
-  window.RRHHApp = { S, D, C, EXT, ICO, svg, esc, sinTildes, Q, MESES, DIAS, hoyISO, fecha, fechaLarga, diasHasta, iniciales, nombreDe, OP, txtOp, catNombre, aviso, falla, ventana, confirmar, campoHTML, leerForm, encabezado, recargarBtn, btn, luego, ir, pintar, puedeTrabajar, puedeAdministrar, esJefe, cargarXLSX, cargarExcelJS, editarSeccion, editarEmpresa, antiguedad, periodosDe, contratadoEl, periodosEntre, diasContratadoEntre, inicioAntiguedad, inicioTrasLiquidacion, diasAntiguedad, guardarPeriodos, marcarLiquidado, abrirReingreso, textoDias, diasEntreISO };
+  window.RRHHApp = { S, D, C, EXT, ICO, svg, esc, sinTildes, Q, MESES, DIAS, hoyISO, fecha, fechaLarga, diasHasta, iniciales, nombreDe, OP, txtOp, catNombre, aviso, falla, ventana, confirmar, campoHTML, leerForm, encabezado, recargarBtn, btn, luego, ir, pintar, puedeTrabajar, puedeAdministrar, esJefe, cargarXLSX, cargarExcelJS, editarSeccion, editarEmpresa, antiguedad, periodosDe, contratadoEl, periodosEntre, diasContratadoEntre, inicioAntiguedad, inicioTrasLiquidacion, diasAntiguedad, guardarPeriodos, marcarLiquidado, abrirReingreso, textoDias, diasEntreISO, clientesFirma, nitLimpio };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrancar); else setTimeout(arrancar);
 })();
