@@ -11,8 +11,15 @@ button { -webkit-tap-highlight-color: transparent; }
 .m-icono-btn:disabled, .m-chip-accion:disabled { opacity: .45; cursor: not-allowed; transform: none; }
 .m-chip-accion { gap: 6px; }
 .m-chip-accion svg { width: 14px; height: 14px; }
-.rh-salida.m-btn-secundario, .m-chip-accion.rh-salida { background: color-mix(in srgb, var(--primary) 9%, var(--card)); border-color: color-mix(in srgb, var(--primary) 30%, transparent); color: var(--primary-texto, var(--primary)); }
-:root[data-modo="oscuro"] .rh-salida.m-btn-secundario, :root[data-modo="oscuro"] .m-chip-accion.rh-salida { color: var(--vino-suave); }
+:root { --salida-bg: color-mix(in srgb, var(--primary) 11%, var(--card)); --salida-bg-h: color-mix(in srgb, var(--primary) 18%, var(--card)); --salida-tx: var(--primary-texto, var(--primary)); }
+:root[data-modo="oscuro"] { --salida-bg: color-mix(in srgb, var(--primary) 42%, var(--card)); --salida-bg-h: color-mix(in srgb, var(--primary) 60%, var(--card)); --salida-tx: color-mix(in srgb, var(--primary-texto, var(--primary)) 45%, #ffffff); }
+.m-btn.m-btn-secundario { background: var(--bg3); border-color: transparent; border-radius: 8px; }
+.m-chip-accion { border-color: transparent; }
+.m-btn.rh-salida, .m-chip-accion.rh-salida { gap: 6px; background: var(--salida-bg); color: var(--salida-tx); border-color: transparent; border-radius: 8px; }
+@media (hover: hover) and (pointer: fine) {
+  .m-btn.m-btn-secundario:hover, .m-chip-accion:hover { border-color: var(--border); }
+  .m-btn.rh-salida:hover, .m-chip-accion.rh-salida:hover { background: var(--salida-bg-h); border-color: transparent; }
+}
 .rh-req { color: var(--peligro); }
 .rh-txt { margin: 0; line-height: 1.55; }
 .rh-txt + .rh-txt { margin-top: var(--e-2); }
@@ -1285,3 +1292,10 @@ html.rh-en-erp, .rh-en-erp body { background: transparent; }
 .rh-inicio-rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
 @media (max-width: 720px) { .rh-inicio-rejilla { grid-template-columns: minmax(0, 1fr); } }
 .rh-traer-filas .rh-fila-txt small { white-space: normal; text-overflow: clip; overflow: visible; }
+
+html.rh-en-erp {
+  --fuente-texto: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Arial, sans-serif;
+  --fuente-titulos: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Arial, sans-serif;
+  --fuente-cifras: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Arial, sans-serif;
+}
+.rh-en-erp body { font-variant-numeric: tabular-nums; }

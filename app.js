@@ -292,6 +292,7 @@
   const falla = e => aviso(esc(e && e.message ? e.message : String(e)), 'peligro', 6500);
 
   const pila = [];
+  let avisoAfuera = false;
   function ventana({ titulo, sub, cuerpo, botones = [], ancho = 560, alAbrir }) {
     const n = pila.length + 1;
     const fondo = document.createElement('div');
@@ -303,8 +304,11 @@
       ${botones.length ? `<footer class="rh-ventana-pie">${botones.map((b, i) => `<button type="button" class="m-btn ${b.clase || 'm-btn-secundario'}" data-b="${i}" title="${esc(b.titulo || b.txt)}">${b.ico ? svg(b.ico) : ''}<span>${esc(b.txt)}</span></button>`).join('')}</footer>` : ''}
     </section>`;
     document.getElementById('ventanas').appendChild(fondo);
-    const v = { el: fondo, cuerpo: fondo.querySelector('.rh-ventana-cuerpo'), cerrar: () => cerrarVentana(v), alCerrar: null };
+    const v = { el: fondo, cuerpo: fondo.querySelector('.rh-ventana-cuerpo'), cerrar: () => cerrarVentana(v), alCerrar: null, sucio: false };
     fondo.querySelector('[data-cerrar]').onclick = () => v.cerrar();
+    fondo.addEventListener('input', e => { const t = e.target; if (t && t.matches && t.matches('textarea, select, input:not([type=checkbox]):not([type=radio]):not([type=search]):not([data-filtrar])')) v.sucio = true; });
+    fondo.addEventListener('click', e => { if (e.target !== fondo || pila[pila.length - 1] !== v || avisoAfuera) return; avisoAfuera = true; aviso('Para cerrar esta ventana: doble clic afuera, la X o Esc.', 'info', 4000); });
+    fondo.addEventListener('dblclick', e => { if (e.target === fondo && pila[pila.length - 1] === v) salirVentana(v); });
     botones.forEach((b, i) => {
       fondo.querySelector(`[data-b="${i}"]`).onclick = async ev => {
         const btn = ev.currentTarget;
@@ -336,7 +340,11 @@
     if (v.alCerrar) v.alCerrar();
     if (!pila.length) document.documentElement.classList.remove('rh-con-ventana');
   }
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && pila.length && !(e.target && e.target.getAttribute && e.target.getAttribute('aria-expanded') === 'true')) { e.preventDefault(); e.stopPropagation(); pila[pila.length - 1].cerrar(); } }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && pila.length && !(e.target && e.target.getAttribute && e.target.getAttribute('aria-expanded') === 'true')) { e.preventDefault(); e.stopPropagation(); salirVentana(pila[pila.length - 1]); } }, true);
+  async function salirVentana(v) {
+    if (!v.sucio) { v.cerrar(); return; }
+    if (await confirmar('Lo que escribiste en esta ventana todavía no se ha guardado.', { titulo: '¿Salir sin guardar?', si: 'Salir sin guardar', no: 'Seguir aquí', peligro: true })) v.cerrar();
+  }
   function confirmar(html, { si = 'Sí', no = 'Cancelar', peligro = false, titulo = '¿Seguro?' } = {}) {
     return new Promise(ok => {
       let r = false;
@@ -1476,6 +1484,7 @@
         const e = S.empleados.find(x => x.id === f.existe);
         const vacios = {};
         Object.keys(datos).forEach(k => { if ((e[k] === '' || e[k] == null) && datos[k] !== '') vacios[k] = datos[k]; });
+        Object.assign(vacios, f.forzar || {});
         if (Object.keys(vacios).length) { await D.guardar('empleados', { id: e.id, empresa_id: e.empresa_id, ...vacios }); completados += 1; }
       }
     }
@@ -1569,6 +1578,7 @@
     if (t.jornada) pon('jornada', deOpcion('jornada', t.jornada));
     pon('ocupacion_igss', t.ocupacion_igss);
     if (Number(t.salario) > 0) d.salario = Number(t.salario);
+    if (t.bonificacion !== undefined && t.bonificacion !== null && !isNaN(Number(t.bonificacion))) d.bonificacion = Math.round(Number(t.bonificacion) * 100) / 100;
     if (t.cotiza === false) d.cotiza_igss = false;
     if (t.dia_descanso !== null && t.dia_descanso !== undefined && t.dia_descanso !== '') d.dia_descanso = String(t.dia_descanso);
     if (t.tipo_salario_igss) d.tipo_salario_igss = String(t.tipo_salario_igss);
@@ -1583,6 +1593,7 @@
     const periodos = ps.length > 2 ? ps.map((x, i) => ({ inicio: x.inicio, fin: x.fin || (i < ps.length - 1 ? x.inicio : null), motivo: '', nota: '', liquidado: false })) : null;
     if (periodos && baja && !periodos[periodos.length - 1].fin && alta.fecha_baja) periodos[periodos.length - 1].fin = alta.fecha_baja;
     let estado = 'nuevo', existe = null, cambia = 0;
+    const forzar = {};
     if (!d.nombres && !d.apellidos) { estado = 'revisar'; notas.push('Sin nombre en el ERP'); }
     if (doc && !d.dpi) notas.push('El documento del ERP no es un DPI de 13 números');
     if (d.dpi && vistos.has(d.dpi)) { estado = 'revisar'; notas.push('DPI repetido en la planilla del ERP'); }
@@ -1593,18 +1604,21 @@
     if (ya) {
       estado = 'existe'; existe = ya.id;
       cambia = Object.keys(d).filter(k => (ya[k] === '' || ya[k] == null)).length;
-      notas.unshift(cambia ? `Ya está: se llenan ${cambia} ${cambia === 1 ? 'dato vacío' : 'datos vacíos'}` : 'Ya está completo: no cambia nada');
+      const bonoNuevo = 'bonificacion' in d && !(ya.bonificacion === '' || ya.bonificacion == null) && Math.abs(Number(ya.bonificacion) - d.bonificacion) > 0.004;
+      if (bonoNuevo) forzar.bonificacion = d.bonificacion;
+      notas.unshift(cambia ? `Ya está: se llenan ${cambia} ${cambia === 1 ? 'dato vacío' : 'datos vacíos'}` : bonoNuevo ? 'Ya está' : 'Ya está completo: no cambia nada');
+      if (bonoNuevo) { notas.splice(1, 0, `Bonificación ${Q(ya.bonificacion)} → ${Q(d.bonificacion)}`); cambia += 1; }
     } else if (estado === 'nuevo') {
       Object.keys(CAT_DE).forEach(k => { if (d[k] && !(S.cat[CAT_DE[k]] || []).some(x => normal(x.nombre) === normal(d[k]))) notas.push(`Se crea ${CAT_TXT[CAT_DE[k]][1]} «${d[k]}»`); });
     }
-    return { datos: d, alta, periodos, estado, existe, cambia, baja, notas, codigo: t.codigo || '', puesto: t.puesto || '', ingreso: ps.length ? ps[0].inicio : '' };
+    return { datos: d, alta, periodos, estado, existe, cambia, forzar, baja, notas, codigo: t.codigo || '', puesto: t.puesto || '', ingreso: ps.length ? ps[0].inicio : '' };
   }
   async function abrirTraerERP() {
     let filas = [];
     const marcadas = new Set();
     const v = ventana({
       titulo: 'Traer de la planilla del ERP', ancho: 820,
-      sub: 'Trae a las personas que esta empresa ya tiene en la planilla del ERP. Si alguien ya está en RRHH (mismo DPI) solo se llenan sus datos vacíos: nunca se duplica.',
+      sub: 'Trae a las personas que esta empresa ya tiene en la planilla del ERP, con la bonificación incentivo que tiene la empresa en el ERP. Si alguien ya está en RRHH (mismo DPI) solo se llenan sus datos vacíos y se pone esa bonificación: nunca se duplica.',
       cuerpo: '<div id="vistaTraer"><div class="rh-traer-espera"><div class="m-cargando-linea"></div><span>Leyendo la planilla del ERP…</span></div></div>',
       botones: [{ txt: 'Cancelar' }, { txt: 'Traer los marcados', clase: 'm-btn-primario', ico: 'bajar', titulo: 'Guarda en el expediente a las personas marcadas', accion: async () => {
         const listas = filas.filter((f, i) => marcadas.has(i) && f.estado !== 'revisar');
