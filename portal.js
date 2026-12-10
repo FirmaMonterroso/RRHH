@@ -36,10 +36,12 @@
   const marcaHoy = () => X.marcas.find(x => x.fecha === hoyISO());
 
   async function portal(p) {
+    const qr = p[1] === 'qr' && p[3] && location.hash.startsWith('#/portal/qr/') ? decodeURIComponent(p[3]) : '';
+    if (qr) history.replaceState(null, '', '#/portal/inicio');
     await cargarPortal();
     if (!X.e) { app.innerHTML = '<div class="m-vacio rh-vacio"><b>No se encontró su ficha</b><span>Pídale a RRHH que revise su acceso.</span></div>'; return; }
     if (S.yo.pin_temporal) { pintarCambioPin(true); return; }
-    if (p[1] === 'qr' && p[3]) { await marcarQR(decodeURIComponent(p[3])); return; }
+    if (qr) { await marcarQR(qr); return; }
     if (p[1] && ['inicio', 'marcar', 'boletas', 'pedir', 'yo'].includes(p[1])) X.tab = p[1];
     pintarPortal();
   }
