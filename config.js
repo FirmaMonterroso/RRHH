@@ -13,6 +13,7 @@ window.RRHH_CONFIG = {
   version: '0.12.0'
 };
 if (/[?&]real(=|&|$)/.test(location.search)) window.RRHH_CONFIG.modo = 'real';
+if (location.hostname === 'rrhh.monterroso.com.gt' && !/[?&]demo(=|&|$)/.test(location.search)) window.RRHH_CONFIG.modo = 'real';
 (() => {
   try {
     if (!localStorage.getItem('monterroso.modo')) {
