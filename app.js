@@ -5,6 +5,20 @@
   const app = document.getElementById('app');
   const EN_ERP = /[?&]erp(=|&|$)/.test(location.search) && window.parent !== window;
   if (EN_ERP) document.documentElement.classList.add('rh-en-erp');
+  if (EN_ERP) {
+    const temaDelERP = () => {
+      try {
+        const p = window.parent.document.documentElement, r = document.documentElement;
+        [...r.style].filter(k => k.startsWith('--') && !p.style.getPropertyValue(k)).forEach(k => r.style.removeProperty(k));
+        [...p.style].filter(k => k.startsWith('--')).forEach(k => { const v = p.style.getPropertyValue(k); if (r.style.getPropertyValue(k) !== v) r.style.setProperty(k, v); });
+        ['tema', 'modo', 'modoElegido', 'letra'].forEach(d => { if (p.dataset[d]) { if (r.dataset[d] !== p.dataset[d]) r.dataset[d] = p.dataset[d]; } else delete r.dataset[d]; });
+        if (r.style.colorScheme !== p.style.colorScheme) r.style.colorScheme = p.style.colorScheme;
+      } catch (e) { return; }
+    };
+    temaDelERP();
+    document.addEventListener('monterroso:tema', temaDelERP);
+    try { new MutationObserver(temaDelERP).observe(window.parent.document.documentElement, { attributes: true, attributeFilter: ['style', 'data-tema', 'data-modo', 'data-letra'] }); } catch (e) { temaDelERP(); }
+  }
   const alERP = m => { if (!EN_ERP) return; try { window.parent.postMessage(Object.assign({ rrhh: true }, m), location.origin); } catch (e) { return; } };
   let empresasERP = null;
   const IGSS_CAT = new Promise(res => { if (window.RRHH_IGSS) { res(); return; } const sc = document.createElement('script'); sc.src = 'catalogos-igss.js'; sc.onload = sc.onerror = () => res(); document.head.appendChild(sc); });
@@ -431,7 +445,7 @@
     S.yo = await D.yo().catch(() => null);
     D.escuchar(alCambiar);
     window.addEventListener('hashchange', () => { S.menuAbierto = false; const quedarse = S.sinSubir; S.sinSubir = false; pintar(!quedarse); });
-    if (EN_ERP) window.addEventListener('message', ev => { const m = ev.data; if (ev.origin !== location.origin || ev.source !== window.parent || !m || !m.rrhh) return; if (m.recargar) { S.yo = null; S.nombrePedido = false; empresasERP = null; pintar(false); return; } if ('nombreERP' in m) { ponerNombreERP(m.nombreERP); return; } if (m.clientes) { if (pideCli) pideCli(m.clientes); return; } if (m.ir) ir(m.ir); });
+    if (EN_ERP) window.addEventListener('message', ev => { const m = ev.data; if (ev.origin !== location.origin || ev.source !== window.parent || !m || !m.rrhh) return; if (m.recargar) { S.yo = null; S.nombrePedido = false; empresasERP = null; pintar(false); return; } if ('nombreERP' in m) { ponerNombreERP(m.nombreERP); return; } if (m.trabajadoresERP) { if (pideTrab) pideTrab(m.trabajadoresERP); return; } if (m.clientes) { if (pideCli) pideCli(m.clientes); return; } if (m.ir) ir(m.ir); });
     let ultY = window.scrollY;
     window.addEventListener('scroll', () => {
       const y = window.scrollY, raiz = document.documentElement;
@@ -1080,10 +1094,12 @@
       const d = document.getElementById('filtroDep'); if (d) d.onchange = () => { S.filtro.dep = d.value; repintarLista(); };
       const n = document.getElementById('nuevoEmpleado'); if (n) n.onclick = abrirNuevoEmpleado;
       const i = document.getElementById('importarExcel'); if (i) i.onclick = abrirImportar;
+      const te = document.getElementById('traerERP'); if (te) te.onclick = abrirTraerERP;
       const x = document.getElementById('exportarExcel'); if (x) x.onclick = () => exportarExcel(empleadosFiltrados());
       enlazarLista();
     });
     return encabezado(esc(S.emp.nombre), esJefe() ? 'Mi equipo' : 'Empleados', esJefe() ? 'Ves a las personas de tu área, sin salarios ni documentos.' : 'El expediente de cada persona: toca un nombre para abrir su ficha.',
+      (puedeTrabajar() && EN_ERP ? btn('traerERP', 'Traer de la planilla del ERP', 'bajar', 'm-btn-secundario', 'Traer a las personas que esta empresa ya tiene en Planillas del ERP') : '') +
       (puedeTrabajar() ? btn('importarExcel', 'Importar Excel', 'subir', 'm-btn-secundario', 'Traer empleados desde un Excel con la plantilla') + btn('nuevoEmpleado', 'Nuevo empleado', 'mas', 'm-btn-primario', 'Agregar una persona al expediente') : '') +
       (esJefe() ? '' : btn('exportarExcel', 'Excel', 'excel', 'm-btn-secundario rh-salida', 'Baja un Excel con los que se ven en la lista'))) +
       `<div class="m-tarjeta rh-lista">
@@ -1437,6 +1453,34 @@
     const o = (OP[k] || []).find(([a, b]) => normal(a) === t || normal(b) === t || normal(b).startsWith(t) || t.startsWith(normal(a)));
     return o ? o[0] : String(v).trim();
   }
+  async function guardarImportados(listas) {
+    const nuevosCat = {};
+    const idCat = async (k, nombre) => {
+      const t = CAT_DE[k];
+      if (!nombre) return '';
+      const ya = (S.cat[t] || []).find(x => normal(x.nombre) === normal(nombre));
+      if (ya) return ya.id;
+      const clave = t + '|' + normal(nombre);
+      if (!nuevosCat[clave]) nuevosCat[clave] = (await D.guardar(t, { empresa_id: S.eid, nombre: String(nombre).trim(), activo: true })).id;
+      return nuevosCat[clave];
+    };
+    let nuevos = 0, completados = 0;
+    for (const f of listas) {
+      const datos = { ...f.datos };
+      for (const k of Object.keys(CAT_DE)) if (datos[k]) datos[k] = await idCat(k, datos[k]);
+      if (f.estado === 'nuevo') {
+        const e = await D.guardar('empleados', { nacionalidad: 'Guatemalteca', tipo_salario_igss: '1', tiempo_contrato_igss: 'TC', puesto_confianza: false, cotiza_igss: true, dia_descanso: '0', bonificacion: 250, estado: 'activo', ...datos, ...(f.alta || {}), empresa_id: S.eid });
+        if (f.periodos && f.periodos.length > 1 && e && e.id) await guardarPeriodos(e, f.periodos);
+        nuevos += 1;
+      } else {
+        const e = S.empleados.find(x => x.id === f.existe);
+        const vacios = {};
+        Object.keys(datos).forEach(k => { if ((e[k] === '' || e[k] == null) && datos[k] !== '') vacios[k] = datos[k]; });
+        if (Object.keys(vacios).length) { await D.guardar('empleados', { id: e.id, empresa_id: e.empresa_id, ...vacios }); completados += 1; }
+      }
+    }
+    aviso(`Listo: ${nuevos} ${nuevos === 1 ? 'nuevo' : 'nuevos'}${completados ? ` y ${completados} ${completados === 1 ? 'completado' : 'completados'}` : ''}${Object.keys(nuevosCat).length ? `. Se crearon ${Object.keys(nuevosCat).length} en los catálogos` : ''}.`, 'exito', 7000);
+  }
   function abrirImportar() {
     let filas = [];
     const v = ventana({
@@ -1449,29 +1493,7 @@
       botones: [{ txt: 'Cancelar' }, { txt: 'Importar', clase: 'm-btn-primario', ico: 'subir', titulo: 'Guarda en el expediente las filas listas', accion: async () => {
         const listas = filas.filter(f => f.estado !== 'revisar');
         if (!listas.length) { aviso('Primero elige un archivo con filas listas.', 'aviso'); return false; }
-        const nuevosCat = {};
-        const idCat = async (k, nombre) => {
-          const t = CAT_DE[k];
-          if (!nombre) return '';
-          const ya = (S.cat[t] || []).find(x => normal(x.nombre) === normal(nombre));
-          if (ya) return ya.id;
-          const clave = t + '|' + normal(nombre);
-          if (!nuevosCat[clave]) nuevosCat[clave] = (await D.guardar(t, { empresa_id: S.eid, nombre: String(nombre).trim(), activo: true })).id;
-          return nuevosCat[clave];
-        };
-        let nuevos = 0, completados = 0;
-        for (const f of listas) {
-          const datos = { ...f.datos };
-          for (const k of Object.keys(CAT_DE)) if (datos[k]) datos[k] = await idCat(k, datos[k]);
-          if (f.estado === 'nuevo') { await D.guardar('empleados', { nacionalidad: 'Guatemalteca', tipo_salario_igss: '1', tiempo_contrato_igss: 'TC', puesto_confianza: false, cotiza_igss: true, dia_descanso: '0', bonificacion: 250, estado: 'activo', ...datos, empresa_id: S.eid }); nuevos += 1; }
-          else {
-            const e = S.empleados.find(x => x.id === f.existe);
-            const vacios = {};
-            Object.keys(datos).forEach(k => { if ((e[k] === '' || e[k] == null) && datos[k] !== '') vacios[k] = datos[k]; });
-            if (Object.keys(vacios).length) { await D.guardar('empleados', { id: e.id, empresa_id: e.empresa_id, ...vacios }); completados += 1; }
-          }
-        }
-        aviso(`Listo: ${nuevos} ${nuevos === 1 ? 'nuevo' : 'nuevos'}${completados ? ` y ${completados} ${completados === 1 ? 'completado' : 'completados'}` : ''}${Object.keys(nuevosCat).length ? `. Se crearon ${Object.keys(nuevosCat).length} en los catálogos` : ''}.`, 'exito', 7000);
+        await guardarImportados(listas);
       } }]
     });
     v.cuerpo.querySelector('#bajarPlantilla').onclick = () => bajarPlantilla().catch(falla);
@@ -1517,6 +1539,119 @@
           <div class="rh-lista rh-imp-lista">${caja('buscarImportar', 'Buscar en lo que se va a importar', filas.length)}<div class="m-tabla-envoltura rh-tabla-imp"><table class="m-tabla"><thead><tr><th>Fila</th><th>Nombre</th><th>DPI</th><th>Puesto</th><th>Qué pasa</th></tr></thead><tbody>${filas.map(x => `<tr><td class="m-num">${x.fila}</td><td>${esc(`${x.datos.nombres || ''} ${x.datos.apellidos || ''}`.trim() || '—')}</td><td class="m-num">${esc(x.datos.dpi || '—')}</td><td>${esc(x.datos.puesto_id || '—')}</td><td><span class="m-estado ${x.estado === 'nuevo' ? 'aprobado' : x.estado === 'existe' ? 'en-proceso' : 'error'}">${x.estado === 'nuevo' ? 'Nuevo' : x.estado === 'existe' ? 'Ya está' : 'Revisar'}</span> <small class="m-texto-suave">${esc(x.notas.join(' · '))}</small></td></tr>`).join('')}</tbody></table></div></div>` : '<p class="m-texto-suave">El archivo no trae filas con datos. Revisa que la primera fila tenga los títulos de la plantilla.</p>';
       } catch (e) { falla(e); }
     };
+  }
+
+  let pideTrab = null;
+  function trabajadoresERP() {
+    return new Promise((res, rej) => {
+      const t = setTimeout(() => { pideTrab = null; rej(new Error('El ERP no contestó. Recarga el ERP y vuelve a intentar.')); }, 20000);
+      pideTrab = r => { clearTimeout(t); pideTrab = null; if (r && r.error) rej(new Error(r.error)); else res(r || {}); };
+      alERP({ pedirTrabajadores: { nit: S.emp.nit || '' } });
+    });
+  }
+  function filaDeERP(t, vistos) {
+    const d = {}, notas = [];
+    const pon = (k, v) => { if (v === undefined || v === null) return; if (typeof v === 'string') { v = v.replace(/\s+/g, ' ').trim(); if (!v) return; } d[k] = v; };
+    pon('nombres', t.nombres); pon('apellidos', t.apellidos); pon('apellido_casada', t.apellido_casada);
+    const doc = String(t.documento || '').replace(/[\s-]/g, '');
+    if (/^\d{13}$/.test(doc)) pon('dpi', doc);
+    pon('nit', nitLimpio(t.nit));
+    pon('afiliacion_igss', String(t.afiliacion || '').replace(/[\s-]/g, ''));
+    pon('fecha_nacimiento', t.fecha_nacimiento);
+    const g = normal(t.sexo || '');
+    if (/^(f|mujer)/.test(g)) d.genero = 'F'; else if (/^(m|hombre)/.test(g)) d.genero = 'M';
+    if (t.estado_civil) pon('estado_civil', deOpcion('estado_civil', t.estado_civil));
+    if (t.escolaridad) pon('escolaridad', deOpcion('escolaridad', t.escolaridad));
+    pon('muni_nacimiento', t.municipio);
+    if (t.puesto && normal(t.puesto) !== normal('Sin puesto')) pon('puesto_id', t.puesto);
+    pon('sucursal_id', t.sucursal);
+    if (t.tipo_contrato) pon('tipo_contrato', deOpcion('tipo_contrato', t.tipo_contrato));
+    if (t.jornada) pon('jornada', deOpcion('jornada', t.jornada));
+    pon('ocupacion_igss', t.ocupacion_igss);
+    if (Number(t.salario) > 0) d.salario = Number(t.salario);
+    if (t.cotiza === false) d.cotiza_igss = false;
+    if (t.dia_descanso !== null && t.dia_descanso !== undefined && t.dia_descanso !== '') d.dia_descanso = String(t.dia_descanso);
+    if (t.tipo_salario_igss) d.tipo_salario_igss = String(t.tipo_salario_igss);
+    if (t.tiempo_contrato_igss) d.tiempo_contrato_igss = t.tiempo_contrato_igss === 'TP' ? 'TP' : 'TC';
+    const ps = (Array.isArray(t.periodos) ? t.periodos : []).filter(x => x && x.inicio).map(x => ({ inicio: String(x.inicio).slice(0, 10), fin: x.fin ? String(x.fin).slice(0, 10) : null })).sort((a, b) => a.inicio.localeCompare(b.inicio));
+    if (!ps.length && t.inicio) { if (t.reinicio && t.reinicio > t.inicio) ps.push({ inicio: t.inicio, fin: null }, { inicio: t.reinicio, fin: t.fin || null }); else ps.push({ inicio: t.inicio, fin: t.fin || null }); }
+    const baja = t.activo === false || !!(ps.length && ps[ps.length - 1].fin);
+    if (ps.length) pon('fecha_ingreso', ps[0].inicio);
+    const ult = ps[ps.length - 1] || {};
+    const alta = baja ? { estado: 'baja', fecha_baja: ult.fin || t.fin || '' } : {};
+    if (ps.length === 2) alta.fecha_reingreso = ps[1].inicio;
+    const periodos = ps.length > 2 ? ps.map((x, i) => ({ inicio: x.inicio, fin: x.fin || (i < ps.length - 1 ? x.inicio : null), motivo: '', nota: '', liquidado: false })) : null;
+    if (periodos && baja && !periodos[periodos.length - 1].fin && alta.fecha_baja) periodos[periodos.length - 1].fin = alta.fecha_baja;
+    let estado = 'nuevo', existe = null, cambia = 0;
+    if (!d.nombres && !d.apellidos) { estado = 'revisar'; notas.push('Sin nombre en el ERP'); }
+    if (doc && !d.dpi) notas.push('El documento del ERP no es un DPI de 13 números');
+    if (d.dpi && vistos.has(d.dpi)) { estado = 'revisar'; notas.push('DPI repetido en la planilla del ERP'); }
+    if (d.dpi) vistos.add(d.dpi);
+    if (baja && !alta.fecha_baja) notas.push('De baja sin fecha en el ERP');
+    const af = d.afiliacion_igss;
+    const ya = estado === 'revisar' ? null : (d.dpi && S.empleados.find(x => x.dpi === d.dpi)) || (af && S.empleados.find(x => String(x.afiliacion_igss || '').replace(/[\s-]/g, '') === af)) || S.empleados.find(x => normal(nombreDe(x)) === normal(`${d.nombres || ''} ${d.apellidos || ''}`));
+    if (ya) {
+      estado = 'existe'; existe = ya.id;
+      cambia = Object.keys(d).filter(k => (ya[k] === '' || ya[k] == null)).length;
+      notas.unshift(cambia ? `Ya está: se llenan ${cambia} ${cambia === 1 ? 'dato vacío' : 'datos vacíos'}` : 'Ya está completo: no cambia nada');
+    } else if (estado === 'nuevo') {
+      Object.keys(CAT_DE).forEach(k => { if (d[k] && !(S.cat[CAT_DE[k]] || []).some(x => normal(x.nombre) === normal(d[k]))) notas.push(`Se crea ${CAT_TXT[CAT_DE[k]][1]} «${d[k]}»`); });
+    }
+    return { datos: d, alta, periodos, estado, existe, cambia, baja, notas, codigo: t.codigo || '', puesto: t.puesto || '', ingreso: ps.length ? ps[0].inicio : '' };
+  }
+  async function abrirTraerERP() {
+    let filas = [];
+    const marcadas = new Set();
+    const v = ventana({
+      titulo: 'Traer de la planilla del ERP', ancho: 820,
+      sub: 'Trae a las personas que esta empresa ya tiene en la planilla del ERP. Si alguien ya está en RRHH (mismo DPI) solo se llenan sus datos vacíos: nunca se duplica.',
+      cuerpo: '<div id="vistaTraer"><div class="rh-traer-espera"><div class="m-cargando-linea"></div><span>Leyendo la planilla del ERP…</span></div></div>',
+      botones: [{ txt: 'Cancelar' }, { txt: 'Traer los marcados', clase: 'm-btn-primario', ico: 'bajar', titulo: 'Guarda en el expediente a las personas marcadas', accion: async () => {
+        const listas = filas.filter((f, i) => marcadas.has(i) && f.estado !== 'revisar');
+        if (!listas.length) { aviso('Marca al menos a una persona.', 'aviso'); return false; }
+        await guardarImportados(listas);
+      } }]
+    });
+    const zona = v.cuerpo.querySelector('#vistaTraer');
+    const pintarLista = () => {
+      const n = { nuevo: 0, existe: 0, revisar: 0 };
+      filas.forEach(x => { n[x.estado] += 1; });
+      const marcables = filas.map((f, i) => i).filter(i => filas[i].estado !== 'revisar');
+      const todas = marcables.length && marcables.every(i => marcadas.has(i));
+      zona.innerHTML = `<div class="rh-chips rh-resumen-imp"><span class="m-estado aprobado">${n.nuevo} ${n.nuevo === 1 ? 'nueva' : 'nuevas'}</span><span class="m-estado en-proceso">${n.existe} ya ${n.existe === 1 ? 'está' : 'están'}</span>${n.revisar ? `<span class="m-estado error">${n.revisar} por revisar en el ERP</span>` : ''}</div>
+        <div class="rh-lista rh-traer">
+          <div class="rh-masa${marcadas.size ? ' activa' : ''}"><label class="rh-check" title="Marcar o desmarcar a todos los que se ven"><input type="checkbox" id="traerTodos" ${todas ? 'checked' : ''}><span>${marcadas.size ? `${marcadas.size} ${marcadas.size === 1 ? 'marcada' : 'marcadas'}` : 'Marcar todos'}</span></label></div>
+          ${caja('buscarTraer', 'Buscar por nombre, DPI o puesto', filas.length)}
+          <ul class="rh-filas rh-traer-filas">${filas.map((f, i) => {
+            const nom = `${f.datos.nombres || ''} ${f.datos.apellidos || ''}`.trim() || 'Sin nombre';
+            const sub = [f.datos.dpi ? 'DPI ' + f.datos.dpi : 'Sin DPI', f.puesto || '', f.ingreso ? 'Ingreso ' + fecha(f.ingreso) : ''].filter(Boolean).join(' · ');
+            return `<li data-clave="${esc([f.codigo, f.datos.afiliacion_igss || ''].join(' '))}"${f.estado === 'revisar' ? ' class="rh-traer-no"' : ''}>
+              <label class="rh-marca" title="${f.estado === 'revisar' ? 'Corrígelo primero en la planilla del ERP' : 'Marcar a ' + esc(nom)}"><input type="checkbox" data-traer="${i}" ${marcadas.has(i) ? 'checked' : ''} ${f.estado === 'revisar' ? 'disabled' : ''} aria-label="Marcar a ${esc(nom)}"></label>
+              <span class="m-avatar rh-avatar" aria-hidden="true">${esc(iniciales(nom))}</span>
+              <span class="rh-fila-txt"><b>${esc(nom)}</b><small>${esc(sub)}</small>${f.notas.length ? `<small class="m-texto-suave">${esc(f.notas.join(' · '))}</small>` : ''}</span>
+              <span class="rh-fila-der rh-traer-est"><span class="m-estado ${f.baja ? 'error' : 'aprobado'}">${f.baja ? 'De baja' : 'Activo'}</span><span class="m-estado ${f.estado === 'nuevo' ? 'aprobado' : f.estado === 'existe' ? 'en-proceso' : 'error'}">${f.estado === 'nuevo' ? 'Nuevo' : f.estado === 'existe' ? 'Ya está' : 'Revisar'}</span></span>
+            </li>`;
+          }).join('')}</ul>
+        </div>`;
+      const b = zona.querySelector('#buscarTraer');
+      if (b && b.value && window.RRHHBuscador && window.RRHHBuscador.filtrar) window.RRHHBuscador.filtrar(b);
+      zona.querySelectorAll('[data-traer]').forEach(c => { c.onchange = () => { const i = Number(c.dataset.traer); c.checked ? marcadas.add(i) : marcadas.delete(i); pintarLista(); }; });
+      const tt = zona.querySelector('#traerTodos');
+      tt.onchange = () => { zona.querySelectorAll('.rh-traer-filas > li:not([hidden]) [data-traer]:not([disabled])').forEach(c => { const i = Number(c.dataset.traer); tt.checked ? marcadas.add(i) : marcadas.delete(i); }); pintarLista(); };
+    };
+    try {
+      const r = await trabajadoresERP();
+      if (!v.el.isConnected) return;
+      if (r.sinCliente) { zona.innerHTML = `<div class="m-vacio"><span class="m-logo" aria-hidden="true"></span><b>Esta empresa no está en el ERP</b><span>No hay un cliente de la firma con el NIT ${esc(S.emp.nit || '(sin NIT)')}. Revisa el NIT en Datos de la empresa.</span></div>`; return; }
+      const lista = Array.isArray(r.lista) ? r.lista : [];
+      if (!lista.length) { zona.innerHTML = `<div class="m-vacio"><span class="m-logo" aria-hidden="true"></span><b>La planilla del ERP no tiene personas</b><span>${esc(r.cliente || S.emp.nombre)} todavía no tiene trabajadores en Planillas del ERP.</span></div>`; return; }
+      const vistos = new Set();
+      filas = lista.map(t => filaDeERP(t, vistos)).sort((a, b) => ((a.estado === 'revisar') - (b.estado === 'revisar')) || (a.baja - b.baja) || `${a.datos.nombres || ''} ${a.datos.apellidos || ''}`.localeCompare(`${b.datos.nombres || ''} ${b.datos.apellidos || ''}`, 'es'));
+      filas.forEach((f, i) => { if (f.estado === 'nuevo' || (f.estado === 'existe' && f.cambia)) marcadas.add(i); });
+      pintarLista();
+    } catch (e) {
+      if (v.el.isConnected) zona.innerHTML = `<div class="m-vacio"><span class="m-logo" aria-hidden="true"></span><b>No se pudo leer la planilla del ERP</b><span>${esc(e.message || String(e))}</span></div>`;
+    }
   }
 
   function pantallaCatalogos() {
