@@ -431,7 +431,7 @@
     S.yo = await D.yo().catch(() => null);
     D.escuchar(alCambiar);
     window.addEventListener('hashchange', () => { S.menuAbierto = false; const quedarse = S.sinSubir; S.sinSubir = false; pintar(!quedarse); });
-    if (EN_ERP) window.addEventListener('message', ev => { const m = ev.data; if (ev.origin !== location.origin || ev.source !== window.parent || !m || !m.rrhh) return; if (m.recargar) { S.yo = null; empresasERP = null; pintar(false); return; } if (m.clientes) { if (pideCli) pideCli(m.clientes); return; } if (m.ir) ir(m.ir); });
+    if (EN_ERP) window.addEventListener('message', ev => { const m = ev.data; if (ev.origin !== location.origin || ev.source !== window.parent || !m || !m.rrhh) return; if (m.recargar) { S.yo = null; S.nombrePedido = false; empresasERP = null; pintar(false); return; } if ('nombreERP' in m) { ponerNombreERP(m.nombreERP); return; } if (m.clientes) { if (pideCli) pideCli(m.clientes); return; } if (m.ir) ir(m.ir); });
     let ultY = window.scrollY;
     window.addEventListener('scroll', () => {
       const y = window.scrollY, raiz = document.documentElement;
@@ -470,6 +470,7 @@
     if (!S.yo) S.yo = await D.yo().catch(() => null);
     if (!S.yo && EN_ERP && D.demo) { try { await D.entrar('firma@monterroso.demo', 'demo'); } catch (e) { S.yo = null; } S.yo = await D.yo().catch(() => null); }
     if (!S.yo) { if (EN_ERP) { app.innerHTML = '<p class="rh-erp-espera">Abriendo tu sesión de RRHH…</p>'; alERP({ sinSesion: true }); return; } pintarEntrada(); return; }
+    if (EN_ERP && D.real && !S.nombrePedido) { S.nombrePedido = true; alERP({ pedirNombre: true }); }
     if (!p.length || p[0] === 'entrar') { ir(await rutaInicial()); return; }
     const soloEmpleado = !S.yo.firma && S.yo.membresias.length && S.yo.membresias.every(x => x.rol === 'empleado');
     if (soloEmpleado && p[0] !== 'portal') { ir('#/portal'); return; }
@@ -932,7 +933,13 @@
     });
   }
 
-  const comoSaludo = () => String(S.yo.saludo || '').trim() || String(S.yo.nombre || '').trim().split(/\s+/)[0] || '';
+  async function ponerNombreERP(n) {
+    const nombre = String(n || '').replace(/\s+/g, ' ').trim();
+    if (!nombre || !S.yo || nombre === String(S.yo.nombre || '').trim()) return;
+    try { await D.guardar('usuarios', { id: S.yo.id, nombre }); S.yo = await D.yo().catch(() => S.yo); pintar(false); } catch (e) { return; }
+  }
+  const TITULO = /^(lic|licda|licenciad[oa]|ing|inga|dr|dra|arq|sr|sra|srta|pc|mba|msc|mtro|mtra)\.?$/i;
+  const comoSaludo = () => { const ps = String(S.yo.nombre || '').trim().split(/\s+/).filter(Boolean); return String(S.yo.saludo || '').trim() || (TITULO.test(ps[0] || '') && ps[1] ? ps[0] + ' ' + ps[1] : ps[0] || ''); };
   const CAMPOS_CUENTA = [
     { k: 'nombre', l: 'Nombre completo', req: 1, ancho: 1, ayuda: 'Sale en Usuarios, en la bitácora y en las firmas' },
     { k: 'saludo', l: 'Cómo le saludamos', ph: 'Lic. Antonio', ayuda: 'Sale en el saludo de Inicio. Si lo deja vacío, va su primer nombre' }
