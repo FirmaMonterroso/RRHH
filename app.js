@@ -60,17 +60,18 @@
   });
   async function avisarERP() {
     if (!EN_ERP || !S.yo) return;
-    if (!empresasERP) { try { empresasERP = (await D.listar('empresas')).map(e => ({ id: e.id, nombre: e.comercial || e.nombre || '', nit: e.nit || '' })).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')); } catch (e) { empresasERP = []; } }
+    if (!empresasERP) { try { empresasERP = (await D.listar('empresas')).sort((a, b) => ordenEmp(a, b)).map(e => ({ id: e.id, nombre: e.comercial || e.nombre || '', nit: e.nit || '' })); } catch (e) { empresasERP = []; } }
     alERP({ estado: true, ruta: location.hash, eid: S.eid || null, empresas: empresasERP, correo: S.yo.correo || '' });
   }
 
   const S = {
     yo: null, eid: null, emp: null, rol: null, cat: {}, empleados: [], periodos: [], docs: [], cambios: [], miembros: [], usuarios: [], empresas: [], conteos: {},
-    filtro: { q: '', estado: 'activo', dep: '' }, marcados: new Set(), catTab: 'departamentos', catQ: '', empQ: '', menuAbierto: false, verHistoria: false
+    filtro: { q: '', estado: 'activo', dep: '' }, marcados: new Set(), empMarc: new Set(), empEst: 'activa', catTab: 'departamentos', catQ: '', empQ: '', menuAbierto: false, verHistoria: false
   };
 
   const ICO = {
     recargar: '<path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/>',
+    birrete: '<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
     inicio: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
     personas: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.5c2.2.6 3.5 2.6 3.5 5.5"/>',
     catalogo: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 9h10M7 13h10M7 17h6"/>',
@@ -466,6 +467,7 @@
       if (Math.abs(y - ultY) > 6) ultY = y;
     }, { passive: true });
     document.addEventListener('click', ev => { const r = ev.target.closest && ev.target.closest('[data-recargar]'); if (r) { ev.preventDefault(); recargarPantalla(r); } });
+    document.addEventListener('click', ev => { const g = ev.target.closest && ev.target.closest('[data-guia]'); if (g) { ev.preventDefault(); abrirGuia(g.dataset.guia); } });
     document.addEventListener('click', ev => { const t = ev.target.closest && ev.target.closest('[data-area-tab]'); if (t && t.getAttribute('href') !== location.hash) S.sinSubir = true; }, true);
     pintar(true);
     if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => null);
@@ -519,6 +521,7 @@
         }
       } else { ir(await rutaInicial()); return; }
     } catch (e) { falla(e); }
+    ponerBirrete(p);
     if (navegacion) window.scrollTo(0, 0); else window.scrollTo(0, y);
     avisarERP();
   }
@@ -713,6 +716,40 @@
   function enlazar() { enlaces.splice(0).forEach(fn => { try { fn(); } catch (e) { falla(e); } }); }
   const luego = fn => enlaces.push(fn);
 
+  const GUIA_V = '0.15.0';
+  const GUIAS = new Set(['empresas', 'inicio', 'empleados', 'empleado', 'catalogos', 'usuarios', 'empresa', 'planilla', 'novedades', 'prestaciones', 'liquidaciones', 'pasivo', 'igss', 'isr', 'libro', 'informe', 'vacaciones', 'asistencia', 'portal', 'documentos', 'indicadores', 'asistente', 'evaluaciones', 'vacantes']);
+  function guiaDeRuta(p) { if (p[0] === 'empresas') return 'empresas'; if (p[0] !== 'e' || !p[1]) return ''; const s = p[2] || 'inicio'; return SEC_DE[s] || s; }
+  function ponerBirrete(p) {
+    const id = guiaDeRuta(p || partesRuta());
+    if (!GUIAS.has(id) || id !== 'empresas' && !(S.emp && S.rol) || app.querySelector('[data-guia]')) return;
+    const h = app.querySelector('h1.m-titulo-pantalla') || app.querySelector('.rh-titulo-fila > :first-child') || app.querySelector('main h1, h1');
+    if (!h) return;
+    const b = `<button type="button" class="rh-birrete rh-birrete-guia" data-guia="${id}" title="Abre el video y los pasos de esta pantalla" aria-label="Ver el video y los pasos de esta pantalla"><span>${svg('birrete')}</span>Video y pasos</button>`;
+    const f = h.closest('.rh-titulo-fila');
+    if (f) f.insertAdjacentHTML('beforeend', b); else h.insertAdjacentHTML('afterend', `<div class="rh-titulo-fila rh-guia-sola">${b}</div>`);
+  }
+  let cargaGuia = null;
+  async function abrirGuia(id) {
+    try {
+      window.RRHH_GUIAS_V = GUIA_V;
+      if (!window.Guia) await (cargaGuia || (cargaGuia = new Promise((ok, mal) => { const s = document.createElement('script'); s.src = 'guia.js?v=' + GUIA_V; s.onload = ok; s.onerror = () => mal(new Error('no cargó el reproductor')); document.head.appendChild(s); })));
+      window.Guia.alIr = irGuia;
+      await window.Guia.abrir(id);
+    } catch (e) { cargaGuia = window.Guia ? cargaGuia : null; aviso('No se pudo abrir el video: ' + esc(e.message || String(e)), 'aviso', 7000); }
+  }
+  async function irGuia(d) {
+    if (!d) return;
+    if (d.ruta) { const r = d.ruta.replace('{eid}', encodeURIComponent(S.eid || '')); if (location.hash !== r) ir(r); }
+    if (!d.foco) return;
+    const t0 = Date.now(); let el = null;
+    while (Date.now() - t0 < 4000) { el = document.querySelector(d.foco); if (el && el.getClientRects().length) break; el = null; await new Promise(r => setTimeout(r, 120)); }
+    if (!el) return;
+    for (let x = el.parentElement; x; x = x.parentElement) if (x.tagName === 'DETAILS' && !x.open) x.open = true;
+    el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    el.classList.remove('rh-guia-foco'); void el.offsetWidth; el.classList.add('rh-guia-foco');
+    setTimeout(() => el.classList.remove('rh-guia-foco'), 1700);
+    if (d.clic) el.click();
+  }
   function encabezado(etiqueta, titulo, sub, botones = '') {
     return `<div class="rh-cabeza"><div class="rh-cabeza-txt"><div class="m-etiqueta">${etiqueta}</div><div class="rh-titulo-fila"><h1 class="m-titulo-pantalla">${titulo}</h1>${recargarBtn()}</div>${sub ? `<p class="m-texto-suave">${sub}</p>` : ''}</div>${botones ? `<div class="rh-botones">${botones}</div>` : ''}</div>`;
   }
@@ -760,17 +797,40 @@
     </div>`;
   }
 
+  const numCodigo = c => { const m = String(c || '').match(/(\d+)(?!.*\d)/); return m ? Number(m[1]) : Infinity; };
+  const ordenEmp = (a, b) => (numCodigo(a.codigo_firma) - numCodigo(b.codigo_firma)) || String(a.codigo_firma || '').localeCompare(String(b.codigo_firma || ''), 'es') || String(a.nombre || '').localeCompare(String(b.nombre || ''), 'es');
+  function rolEmp(e) { const mio = S.yo.membresias.find(m => m.empresa_id === e.id); return mio ? mio.rol : (S.yo.firma && e.acceso_firma ? 'firma' : null); }
+  const editaEmp = e => ['admin', 'firma'].includes(rolEmp(e));
   function pantallaEmpresas() {
-    const lista = S.empresas.slice().sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+    const esFirma = S.yo.firma;
+    const todas = S.empresas.slice().sort(ordenEmp);
+    const nBaja = todas.filter(e => e.estado === 'baja').length;
+    const est = nBaja ? S.empEst : 'todas';
+    const lista = todas.filter(e => est === 'todas' || (est === 'baja') === (e.estado === 'baja'));
     const q = sinTildes(S.empQ);
     const vis = lista.filter(e => !q || sinTildes([e.nombre, e.comercial, e.nit, e.codigo_firma, e.patronal_igss].join(' ')).includes(q));
-    const esFirma = S.yo.firma;
+    [...S.empMarc].forEach(k => { const e = todas.find(x => x.id === k); if (!e || !editaEmp(e)) S.empMarc.delete(k); });
+    const marcables = esFirma ? vis.filter(editaEmp) : [];
+    const marc = todas.filter(e => S.empMarc.has(e.id));
+    const conMarca = marcables.length > 1 || marc.length > 0;
+    const filtrado = !!q || (nBaja > 0 && est !== 'todas');
+    const nomE = e => e.comercial || e.nombre;
+    const volver = sel => pintar(false).then(() => { const x = sel && app.querySelector(sel); if (x) x.focus({ preventScroll: true }); });
     luego(() => {
       const n = document.getElementById('nuevaEmpresa');
       if (n) n.onclick = abrirAltaEmpresa;
       const b = document.getElementById('buscarEmpresas');
       if (b) b.oninput = () => { S.empQ = b.value; const pos = b.selectionStart; pintar(false).then(() => { const x = document.getElementById('buscarEmpresas'); if (x) { x.focus({ preventScroll: true }); x.setSelectionRange(pos, pos); } }); };
+      app.querySelectorAll('[data-emp-est]').forEach(x => { x.onclick = () => { S.empEst = x.dataset.empEst; volver(`[data-emp-est="${x.dataset.empEst}"]`); }; });
       app.querySelectorAll('[data-entrar]').forEach(x => { x.onclick = () => ir('#/e/' + encodeURIComponent(x.dataset.entrar)); });
+      app.querySelectorAll('[data-editar-emp]').forEach(x => { x.onclick = () => editarCliente(todas.find(e => e.id === x.dataset.editarEmp)); });
+      app.querySelectorAll('[data-cerrada-emp]').forEach(x => { x.onclick = () => { const e = todas.find(z => z.id === x.dataset.cerradaEmp); aviso(`${esc(nomE(e))} cerró el acceso de la firma. Solo su administrador lo vuelve a abrir; mientras tanto no se puede editar.`, 'aviso', 7000); }; });
+      app.querySelectorAll('[data-marcar-emp]').forEach(c => { c.onchange = () => { c.checked ? S.empMarc.add(c.dataset.marcarEmp) : S.empMarc.delete(c.dataset.marcarEmp); volver(`[data-marcar-emp="${c.dataset.marcarEmp}"]`); }; });
+      const mt = document.getElementById('empMarcarTodas');
+      if (mt) mt.onchange = () => { marcables.forEach(e => mt.checked ? S.empMarc.add(e.id) : S.empMarc.delete(e.id)); volver('#empMarcarTodas'); };
+      const mq = document.getElementById('empMasaQuitar'); if (mq) mq.onclick = () => { S.empMarc.clear(); volver('#empMarcarTodas'); };
+      const mb = document.getElementById('empMasaBaja'); if (mb) mb.onclick = () => masaEstado(marc.filter(e => e.estado !== 'baja'), true);
+      const ma = document.getElementById('empMasaActivar'); if (ma) ma.onclick = () => masaEstado(marc.filter(e => e.estado === 'baja'), false);
       app.querySelectorAll('[data-empresa]').forEach(li => {
         li.onclick = ev => {
           if (ev.target.closest('button, a, input, select, textarea, summary, label')) return;
@@ -783,24 +843,50 @@
     const filas = vis.map(e => {
       const mio = S.yo.membresias.find(m => m.empresa_id === e.id);
       const abierta = !!mio || e.acceso_firma;
+      const baja = e.estado === 'baja';
       const n = S.conteos[e.id];
       const paq = e.paquete ? `${esc(txtOp('paquete', e.paquete))} · <span class="rh-q1">${esc(cuotaPlanTxt(e))}</span>${planCancelado(e) ? ' ' + chipCancelado(e) : ''}` : '—';
       const que = abierta ? `Entrar a ${e.nombre}` : `Ver por qué no se puede entrar a ${e.nombre}`;
-      return `<li class="rh-empresa${abierta ? '' : ' es-cerrada'}" data-empresa="${esc(e.id)}" title="${esc(que)}">
-        <span class="m-codigo rh-insignia">${esc(iniciales(e.comercial || e.nombre))}</span>
-        <span class="rh-empresa-txt"><b>${esc(e.nombre)}</b><small>NIT ${esc(e.nit || '—')} · Patronal ${esc(e.patronal_igss || '—')}${e.codigo_firma ? ' · ' + esc(e.codigo_firma) : ''}</small></span>
+      const lapiz = editaEmp(e) ? `<button type="button" class="m-icono-btn" data-editar-emp="${esc(e.id)}" title="${esc(`Edita los datos, los usuarios, el logo y el sello de ${nomE(e)}${esFirma ? ', y si está activa o de baja' : ''}`)}" aria-label="${esc('Editar ' + nomE(e))}">${svg('lapiz')}</button>`
+        : esFirma ? `<button type="button" class="m-icono-btn rh-apagado" data-cerrada-emp="${esc(e.id)}" aria-disabled="true" title="${esc(`${nomE(e)} cerró el acceso de la firma: solo su administrador lo vuelve a abrir`)}" aria-label="${esc('No se puede editar ' + nomE(e))}">${svg('lapiz')}</button>` : '';
+      const casilla = !conMarca ? '' : marcables.includes(e) ? `<label class="rh-marca" title="${esc('Marcar ' + nomE(e))}"><input type="checkbox" data-marcar-emp="${esc(e.id)}" ${S.empMarc.has(e.id) ? 'checked' : ''} aria-label="${esc('Marcar ' + nomE(e))}"></label>` : `<span class="rh-marca" title="${esc(`${nomE(e)} cerró el acceso de la firma: no se puede marcar`)}"></span>`;
+      return `<li class="rh-empresa${abierta ? '' : ' es-cerrada'}${baja ? ' rh-de-baja' : ''}${S.empMarc.has(e.id) ? ' marcado' : ''}" data-empresa="${esc(e.id)}" title="${esc(que)}">
+        ${casilla}<span class="m-codigo rh-insignia">${esc(iniciales(e.comercial || e.nombre))}</span>
+        <span class="rh-empresa-txt"><b>${esc(e.nombre)}</b><small>${e.codigo_firma ? esc(e.codigo_firma) + ' · ' : ''}NIT ${esc(e.nit || '—')} · Patronal ${esc(e.patronal_igss || '—')}</small></span>
         <span class="rh-empresa-dato"><small>Empleados activos</small><b>${abierta ? (n || 0) : '—'}</b></span>
         ${esFirma ? `<span class="rh-empresa-dato"><small>Paquete</small><b>${paq}</b></span>` : `<span class="rh-empresa-dato"><small>Tu rol</small><b>${esc(mio ? D.ROLES[mio.rol] : '—')}</b></span>`}
-        ${esFirma ? `<span class="m-estado ${e.acceso_firma ? 'aprobado' : 'pendiente'} rh-acceso-chip" title="${e.acceso_firma ? 'El cliente dejó abierto el acceso de la firma' : 'El cliente cerró el acceso de la firma'}">${svg(e.acceso_firma ? 'abierto' : 'candado')}${e.acceso_firma ? 'Acceso abierto' : 'Acceso cerrado'}</span>` : ''}
-        <button type="button" class="m-btn m-btn-secundario m-btn-sm" data-entrar="${esc(e.id)}" title="${esc(que)}">${abierta ? 'Entrar' : 'Ver'}${svg('flecha')}</button>
+        <span class="rh-empresa-chips">${esFirma ? `<span class="m-estado ${e.acceso_firma ? 'aprobado' : 'pendiente'} rh-acceso-chip" title="${e.acceso_firma ? 'El cliente dejó abierto el acceso de la firma' : 'El cliente cerró el acceso de la firma'}">${svg(e.acceso_firma ? 'abierto' : 'candado')}${e.acceso_firma ? 'Acceso abierto' : 'Acceso cerrado'}</span>` : ''}${baja ? '<span class="m-estado error rh-acceso-chip" title="No se borró nada: se vuelve a activar con su lápiz">De baja</span>' : ''}</span>
+        <span class="rh-empresa-acc">${lapiz}<button type="button" class="m-btn m-btn-secundario m-btn-sm" data-entrar="${esc(e.id)}" title="${esc(que)}">${abierta ? 'Entrar' : 'Ver'}${svg('flecha')}</button></span>
       </li>`;
     }).join('');
-    return encabezado(esFirma ? esc(C.firma) : 'Mis empresas', esFirma ? 'Empresas' : 'Elige una empresa', esFirma ? `${lista.length} ${lista.length === 1 ? 'empresa usa' : 'empresas usan'} ${esc(C.nombre)}. Las de acceso cerrado no muestran sus datos.` : '',
+    const nM = marc.length, nAct = marc.filter(e => e.estado !== 'baja').length, nBj = nM - nAct;
+    const todasM = marcables.length > 0 && marcables.every(e => S.empMarc.has(e.id));
+    const barra = conMarca ? `<div class="rh-masa${nM ? ' activa' : ''}">
+      <label class="rh-check" title="${filtrado ? 'Marca o desmarca solo las empresas que se ven' : 'Marca o desmarca todas las empresas'}"><input type="checkbox" id="empMarcarTodas" ${todasM ? 'checked' : ''}><span>${nM ? `${nM} ${nM === 1 ? 'marcada' : 'marcadas'}` : `${filtrado ? 'Marcar todas las que se ven' : 'Marcar todas'} · ${marcables.length}`}</span></label>
+      ${nM ? `<span class="rh-botones">
+        ${nAct ? `<button type="button" class="m-chip-accion" id="empMasaBaja" title="${nAct === 1 ? 'La marcada queda' : `Las ${nAct} marcadas quedan`} de baja. No se borra nada">Dar de baja · ${nAct}</button>` : ''}
+        ${nBj ? `<button type="button" class="m-chip-accion" id="empMasaActivar" title="${nBj === 1 ? 'La marcada de baja vuelve' : `Las ${nBj} marcadas de baja vuelven`} a quedar activas">Volver a activar · ${nBj}</button>` : ''}
+        <button type="button" class="m-chip-accion" id="empMasaQuitar" title="Quita las marcas sin cambiar nada">Desmarcar</button></span>` : ''}
+    </div>` : '';
+    const chipsEst = nBaja ? `<div class="rh-chips" role="group" aria-label="Qué empresas ver">${[['activa', 'Activas', todas.length - nBaja, 'Ver solo las empresas activas'], ['baja', 'De baja', nBaja, 'Ver solo las empresas de baja'], ['todas', 'Todas', todas.length, 'Ver todas las empresas']].map(([k, t, c, ti]) => `<button type="button" class="m-chip" data-emp-est="${k}" aria-pressed="${est === k}" title="${ti}">${t} <span class="rh-chip-n">${c}</span></button>`).join('')}</div>` : '';
+    return encabezado(esFirma ? esc(C.firma) : 'Mis empresas', esFirma ? 'Empresas' : 'Elige una empresa', esFirma ? `${todas.length} ${todas.length === 1 ? 'empresa usa' : 'empresas usan'} ${esc(C.nombre)}, en orden de su código. Las de acceso cerrado no muestran sus datos.` : '',
       esFirma ? btn('nuevaEmpresa', 'Nueva empresa', 'mas', 'm-btn-primario', 'Dar de alta una empresa e invitar a su administrador') : '') +
       `<div class="m-tarjeta rh-lista">
+        ${chipsEst}
         ${lista.length > 6 ? `<div class="rh-buscador">${svg('buscar')}<input class="m-entrada" id="buscarEmpresas" type="search" placeholder="Buscar por nombre, NIT, patronal o código" value="${esc(S.empQ)}" aria-label="Buscar empresa"></div>` : ''}
-        ${vis.length ? `<ul class="rh-empresas">${filas}</ul>` : `<div class="m-vacio"><span class="m-logo" aria-hidden="true"></span><b>${lista.length ? 'Ninguna coincide' : 'Todavía no hay empresas'}</b><span>${lista.length ? 'Prueba con otra parte del nombre o el NIT.' : 'Da de alta la primera con «Nueva empresa».'}</span></div>`}
+        ${vis.length ? barra + `<ul class="rh-empresas${conMarca ? ' con-marca' : ''}">${filas}</ul>` : `<div class="m-vacio"><span class="m-logo" aria-hidden="true"></span><b>${lista.length ? 'Ninguna coincide' : todas.length ? 'No hay empresas aquí' : 'Todavía no hay empresas'}</b><span>${lista.length ? 'Prueba con otra parte del nombre o el NIT.' : todas.length ? 'Cambia de grupo arriba.' : 'Da de alta la primera con «Nueva empresa».'}</span></div>`}
       </div>`;
+  }
+  async function masaEstado(lista, baja) {
+    if (!lista.length) return;
+    const nombres = lista.map(e => `<li>${esc(e.comercial || e.nombre)}</li>`).join('');
+    const ok = await confirmar(`${baja ? 'Quedan de baja' : 'Vuelven a quedar activas'}:<ul class="rh-lista-corta">${nombres}</ul>${baja ? 'No se borra nada: salen aparte en la lista y se vuelven a activar cuando quiera.' : ''}`, { si: baja ? `Dar de baja · ${lista.length}` : `Activar · ${lista.length}`, titulo: baja ? 'Dar de baja' : 'Volver a activar', peligro: baja });
+    if (!ok) return;
+    let n = 0;
+    for (const e of lista) { try { await D.guardar('empresas', { id: e.id, estado: baja ? 'baja' : 'activa' }); n++; } catch (err) { falla(err); } }
+    S.empMarc.clear();
+    aviso(baja ? `Listo: ${n} ${n === 1 ? 'empresa quedó' : 'empresas quedaron'} de baja. No se borró nada.` : `Listo: ${n} ${n === 1 ? 'empresa volvió' : 'empresas volvieron'} a quedar activas.`, 'exito');
+    pintar(false);
   }
 
   const CAMPOS_EMPRESA = [
@@ -891,7 +977,7 @@
     return f ? f[0] : '';
   }
   function campoFirmaHTML(lista, enRRHH) {
-    const ops = lista.map(c => {
+    const ops = lista.slice().sort((a, b) => (numCodigo(a.codigo) - numCodigo(b.codigo)) || String(a.codigo || '').localeCompare(String(b.codigo || ''), 'es') || String(a.nombre || '').localeCompare(String(b.nombre || ''), 'es')).map(c => {
       const ya = c.nit && enRRHH.has(nitLimpio(c.nit));
       const sub = [c.nit ? 'NIT ' + c.nit : '', c.telefono ? 'Tel. ' + c.telefono : '', ya ? 'Ya está en RRHH' : ''].filter(Boolean).join(' · ');
       const clave = [c.codigo, nitLimpio(c.nit), String(c.telefono || '').replace(/\D/g, ''), c.razon_social, c.individual, c.comercial].filter(Boolean).join(' ');
@@ -1741,26 +1827,28 @@
       `<div class="m-tarjeta rh-lista">${caja('buscarUsuarios', 'Buscar por nombre, correo o rol', filas.length)}<ul class="rh-filas rh-usuarios">${filas.map(({ m, u }) => `<li><span class="m-avatar rh-avatar">${esc(iniciales(u.nombre))}</span><span class="rh-fila-txt"><b>${esc(u.nombre)}${u.id === S.yo.id ? ' <small class="m-texto-suave">(tú)</small>' : ''}</b><small>${esc(u.correo)}</small></span><span class="rh-rol"><span class="m-estado en-proceso">${esc(D.ROLES[m.rol])}</span>${m.rol === 'jefe' ? `<small>${esc(catNombre('departamento_id', m.departamento_id) || 'Sin área')}</small>` : ''}</span><span class="m-estado ${u.estado === 'invitado' ? 'pendiente' : 'aprobado'}">${u.estado === 'invitado' ? 'Invitado' : 'Activo'}</span><span class="rh-botones rh-botones-fila"><button type="button" class="m-icono-btn" data-lapiz-m="${esc(m.id)}" title="Cambiar el rol de ${esc(u.nombre)}" aria-label="Cambiar rol">${svg('lapiz')}</button><button type="button" class="m-icono-btn" data-quitar-m="${esc(m.id)}" title="Quitarle el acceso a ${esc(u.nombre)}" aria-label="Quitar acceso">${svg('basura')}</button></span></li>`).join('')}</ul></div>
       <div class="m-tarjeta rh-nota">${svg('candado')}<span><b>Qué ve cada rol.</b> Administrador: todo, usuarios y el acceso de la firma. Encargado de RRHH: empleados, documentos y catálogos. Jefe de área: solo su gente, sin salarios ni documentos.${C.conFirma ? ` ${esc(C.firma)}: entra mientras el acceso de la firma esté abierto.` : ''}</span></div>`;
   }
-  function editarMiembro(x) {
-    const deps = (S.cat.departamentos || []).map(d => [d.id, d.nombre]);
+  function editarMiembro(x, cx) {
+    cx = cx || { emp: S.emp, eid: S.eid, miembros: S.miembros, deps: S.cat.departamentos || [] };
+    const deps = cx.deps.map(d => [d.id, d.nombre]);
     const campos = x ? [] : [{ k: 'nombre', l: 'Nombre' }, { k: 'correo', l: 'Correo', tipo: 'correo', req: 1 }];
     campos.push({ k: 'rol', l: 'Rol', tipo: 'select', op: [['admin', 'Administrador'], ['rrhh', 'Encargado de RRHH'], ['jefe', 'Jefe de área']], req: 1 }, { k: 'departamento_id', l: 'Área del jefe', tipo: 'select', op: deps, ayuda: 'Solo para jefe de área' });
     ventana({
-      titulo: x ? 'Rol de ' + x.u.nombre : 'Invitar a ' + (S.emp.comercial || S.emp.nombre), sub: x ? '' : (D.demo ? 'En la demo no se manda correo: entra con ese correo y la contraseña demo.' : 'Le sale un código de invitación para entregárselo. Con él crea su contraseña.'), ancho: 520,
-      cuerpo: `<div class="rh-form">${campos.map(c => campoHTML(c, x ? x.m[c.k] : c.k === 'rol' ? 'rrhh' : '')).join('')}</div>`,
+      titulo: x ? 'Rol de ' + x.u.nombre : 'Invitar a ' + (cx.emp.comercial || cx.emp.nombre), sub: x ? '' : (D.demo ? 'En la demo no se manda correo: entra con ese correo y la contraseña demo.' : 'Le sale un código de invitación para entregárselo. Con él crea su contraseña.'), ancho: 520,
+      cuerpo: `<div class="rh-form">${campos.map(c => campoHTML(c, x ? x.m[c.k] : c.k === 'rol' ? (cx.miembros.some(m => m.rol === 'admin') ? 'rrhh' : 'admin') : '')).join('')}</div>`,
       botones: [{ txt: 'Cancelar' }, { txt: x ? 'Guardar' : 'Invitar', clase: 'm-btn-primario', accion: async v => {
         const f = leerForm(v.cuerpo, campos);
         if (f.rol === 'jefe' && !f.departamento_id) { aviso('Elige el área del jefe.', 'aviso'); return false; }
         if (x) {
-          const admins = S.miembros.filter(m => m.rol === 'admin').length;
+          const admins = cx.miembros.filter(m => m.rol === 'admin').length;
           if (x.m.rol === 'admin' && f.rol !== 'admin' && admins === 1) { aviso('Es el único administrador. Primero nombra a otro.', 'aviso', 6000); return false; }
           await D.guardar('membresias', { id: x.m.id, empresa_id: x.m.empresa_id, rol: f.rol, departamento_id: f.rol === 'jefe' ? f.departamento_id : '' });
           aviso('Rol cambiado.', 'exito', 2200);
         } else {
-          const r = await D.invitar(S.eid, f);
+          const r = await D.invitar(cx.eid, f);
           aviso(`${esc(r.usuario.nombre)} quedó invitado como ${esc(D.ROLES[f.rol])}.`, 'exito');
           if (r.codigo) setTimeout(() => mostrarCodigo(r.usuario.nombre, r.usuario.correo, r.codigo), 300);
         }
+        if (cx.listo) cx.listo();
       } }]
     });
   }
@@ -1832,20 +1920,97 @@
         </div>
       </div>`;
   }
-  async function editarEmpresa() {
+  function editarEmpresa() { return editarCliente(S.emp); }
+  const CAMPO_ESTADO = { k: 'estado', l: 'Estado del cliente', tipo: 'select', op: [['activa', 'Activa'], ['baja', 'De baja']], req: 1, ayuda: 'De baja no borra nada: sale aparte en la lista de empresas y se vuelve a activar aquí mismo' };
+  async function editarCliente(e0, tab) {
+    if (!e0) return;
     await IGSS_CAT;
+    const e = (await D.obtener('empresas', e0.id).catch(() => null)) || e0;
+    const esFirma = S.yo.firma, nom = e.comercial || e.nombre;
+    const campos = CAMPOS_EMPRESA.filter(c => c.k !== 'paquete').concat(esFirma ? [CAMPO_ESTADO] : []);
+    const PEST = [['datos', 'Datos', 'Razón social, NIT, IGSS y documentos' + (esFirma ? ' y si está activa o de baja' : '')], ['usuarios', 'Administrador y usuarios', 'Quién entra a esta empresa y con qué rol'], ['marca', 'Logo y sello', 'Lo que sale en el finiquito, las cartas y los demás documentos']];
+    const ab = PEST.some(p => p[0] === tab) ? tab : 'datos';
+    const sub = [e.codigo_firma, e.nit ? 'NIT ' + e.nit : '', e.estado === 'baja' ? 'De baja' : ''].filter(Boolean).join(' · ');
     ventana({
-      titulo: 'Editar · ' + S.emp.nombre, ancho: 720,
-      cuerpo: `<div class="rh-form">${CAMPOS_EMPRESA.filter(c => c.k !== 'paquete').map(c => campoHTML(c, S.emp[c.k], S.emp)).join('')}</div><p class="m-ayuda">${S.yo.firma ? 'El paquete se cambia en el ERP › Planes y accesos.' : 'El paquete lo cambia la firma.'}</p>`,
-      botones: [{ txt: 'Cancelar' }, { txt: 'Guardar', clase: 'm-btn-primario', accion: async v => {
-        const f = leerForm(v.cuerpo, CAMPOS_EMPRESA.filter(c => c.k !== 'paquete'));
+      titulo: 'Editar · ' + nom, sub: esc(sub), ancho: 760,
+      cuerpo: `<div class="rh-chips rh-ed-pest" role="tablist" aria-label="Partes de la empresa">${PEST.map(([k, t, ti]) => `<button type="button" class="m-chip" role="tab" data-ed-pest="${k}" aria-selected="${k === ab}" aria-pressed="${k === ab}" title="${esc(ti)}">${t}</button>`).join('')}</div>
+        <div class="rh-ed-panel" data-ed-panel="datos"${ab === 'datos' ? '' : ' hidden'}><div class="rh-form">${campos.map(c => campoHTML(c, c.k === 'estado' ? (e.estado === 'baja' ? 'baja' : 'activa') : e[c.k], e)).join('')}</div><p class="m-ayuda rh-paq-nota">${esFirma ? 'El paquete se cambia en el ERP › Planes y accesos.' : 'El paquete y si está activa o de baja los cambia la firma.'}</p></div>
+        <div class="rh-ed-panel" data-ed-panel="usuarios"${ab === 'usuarios' ? '' : ' hidden'}></div>
+        <div class="rh-ed-panel" data-ed-panel="marca"${ab === 'marca' ? '' : ' hidden'}></div>`,
+      botones: [{ txt: 'Cancelar', titulo: 'Cierra sin guardar lo que cambió en Datos' }, { txt: 'Guardar', clase: 'm-btn-primario', ico: 'alta', titulo: 'Guarda los datos de la empresa (lo de Usuarios y Logo y sello ya se guarda al momento)', accion: async v => {
+        const f = leerForm(v.cuerpo.querySelector('[data-ed-panel="datos"]'), campos);
         if (f.codigo_firma != null) f.codigo_firma = String(f.codigo_firma).replace(/\s+/g, '').toUpperCase();
-        if (!f.nombre) { aviso('La razón social no puede quedar vacía.', 'aviso'); return false; }
+        if (!f.nombre) { if (v.mostrar) v.mostrar('datos'); aviso('La razón social no puede quedar vacía.', 'aviso'); return false; }
         if (f.nit && !D.nitValido(f.nit)) aviso('El NIT no pasa la verificación de su dígito. Se guardó igual; revísalo.', 'aviso', 7000);
-        await D.guardar('empresas', { id: S.emp.id, ...f });
-        aviso('Guardado.', 'exito', 2200);
-      } }]
+        await D.guardar('empresas', { id: e.id, ...f });
+        const cambioEst = esFirma && f.estado && (f.estado === 'baja') !== (e.estado === 'baja');
+        aviso(cambioEst ? (f.estado === 'baja' ? `Guardado. ${esc(nom)} quedó de baja; no se borró nada.` : `Guardado. ${esc(nom)} volvió a quedar activa.`) : 'Guardado.', 'exito', 3500);
+      } }],
+      alAbrir: v => {
+        const cargado = {};
+        v.mostrar = k => {
+          v.cuerpo.querySelectorAll('[data-ed-pest]').forEach(b => { const s = b.dataset.edPest === k; b.setAttribute('aria-selected', String(s)); b.setAttribute('aria-pressed', String(s)); });
+          v.cuerpo.querySelectorAll('[data-ed-panel]').forEach(p => { p.hidden = p.dataset.edPanel !== k; });
+          if (!cargado[k]) { cargado[k] = true; if (k === 'usuarios') panelUsuarios(v, e); if (k === 'marca') panelMarca(v, e); }
+        };
+        v.cuerpo.querySelectorAll('[data-ed-pest]').forEach(b => { b.onclick = () => v.mostrar(b.dataset.edPest); });
+        v.mostrar(ab);
+      }
     });
+  }
+  async function panelUsuarios(v, e) {
+    const p = v.cuerpo.querySelector('[data-ed-panel="usuarios"]');
+    if (!p) return;
+    if (!p.firstElementChild) p.innerHTML = '<div class="m-cargando-linea"></div>';
+    let mem = [], us = [], deps = [];
+    try { [mem, us, deps] = await Promise.all([D.listar('membresias', { empresa_id: e.id }), D.listar('usuarios'), D.listar('departamentos', { empresa_id: e.id }).catch(() => [])]); }
+    catch (err) { p.innerHTML = `<p class="m-ayuda">No se pudieron leer los usuarios: ${esc(err.message || String(err))}</p>`; return; }
+    const miembros = mem.filter(m => m.activo !== false && m.rol !== 'empleado');
+    const filas = miembros.map(m => ({ m, u: us.find(u => u.id === m.usuario_id) || { nombre: '—', correo: '' } })).sort((a, b) => ((a.m.rol === 'admin' ? 0 : 1) - (b.m.rol === 'admin' ? 0 : 1)) || a.u.nombre.localeCompare(b.u.nombre, 'es'));
+    const dep = id => (deps.find(d => d.id === id) || {}).nombre || '';
+    const cx = { emp: e, eid: e.id, miembros, deps, listo: () => panelUsuarios(v, e) };
+    const nA = filas.filter(x => x.m.rol === 'admin').length;
+    p.innerHTML = `<div class="rh-ed-cab"><p class="m-ayuda">${nA ? (nA === 1 ? 'Tiene 1 administrador.' : `Tiene ${nA} administradores.`) : 'Todavía no tiene administrador: invítelo y escoja el rol Administrador.'} Lo de esta pestaña se guarda al momento.</p>${btn('edInvitar', 'Invitar', 'mas', 'm-btn-secundario m-btn-sm', 'Da acceso a esta empresa a una persona con su correo')}</div>
+      ${filas.length ? `${caja('edBuscarUsuarios', 'Buscar por nombre, correo o rol', filas.length)}<ul class="rh-filas rh-usuarios">${filas.map(({ m, u }) => `<li><span class="m-avatar rh-avatar">${esc(iniciales(u.nombre))}</span><span class="rh-fila-txt"><b>${esc(u.nombre)}${u.id === S.yo.id ? ' <small class="m-texto-suave">(tú)</small>' : ''}</b><small>${esc(u.correo)}</small></span><span class="rh-rol"><span class="m-estado en-proceso">${esc(D.ROLES[m.rol])}</span>${m.rol === 'jefe' ? `<small>${esc(dep(m.departamento_id) || 'Sin área')}</small>` : ''}</span><span class="m-estado ${u.estado === 'invitado' ? 'pendiente' : 'aprobado'}">${u.estado === 'invitado' ? 'Invitado' : 'Activo'}</span><span class="rh-botones rh-botones-fila"><button type="button" class="m-icono-btn" data-ed-lapiz-m="${esc(m.id)}" title="Cambia el rol de ${esc(u.nombre)}" aria-label="Cambiar rol de ${esc(u.nombre)}">${svg('lapiz')}</button><button type="button" class="m-icono-btn" data-ed-quitar-m="${esc(m.id)}" title="Le quita a ${esc(u.nombre)} el acceso a esta empresa" aria-label="Quitar acceso a ${esc(u.nombre)}">${svg('basura')}</button></span></li>`).join('')}</ul>` : ''}`;
+    p.querySelector('#edInvitar').onclick = () => editarMiembro(null, cx);
+    p.querySelectorAll('[data-ed-lapiz-m]').forEach(b => { b.onclick = () => editarMiembro(filas.find(x => x.m.id === b.dataset.edLapizM), cx); });
+    p.querySelectorAll('[data-ed-quitar-m]').forEach(b => { b.onclick = async () => {
+      const x = filas.find(z => z.m.id === b.dataset.edQuitarM);
+      if (x.m.rol === 'admin' && nA === 1) { aviso('Es el único administrador. Primero nombre a otro.', 'aviso', 6000); return; }
+      if (!(await confirmar(x.m.usuario_id === S.yo.id ? 'Se va a quitar su propio acceso a esta empresa.' : `${esc(x.u.nombre)} ya no podrá entrar a ${esc(e.nombre)}.`, { si: x.m.usuario_id === S.yo.id ? 'Quitarme' : 'Quitar acceso', peligro: true, titulo: 'Quitar el acceso' }))) return;
+      try { await D.guardar('membresias', { id: x.m.id, empresa_id: x.m.empresa_id, activo: false, hasta: hoyISO() }); aviso('Acceso quitado.', 'exito'); } catch (err) { falla(err); }
+      panelUsuarios(v, e);
+    }; });
+  }
+  function panelMarca(v, e) {
+    const p = v.cuerpo.querySelector('[data-ed-panel="marca"]');
+    if (!p) return;
+    p.innerHTML = `<div class="rh-rejilla-2 rh-ed-marca">
+        <section class="rh-ed-caja"><h3 class="m-seccion-titulo">Logo para documentos</h3>
+          <div class="rh-logo-empresa">${e.logo_archivo_id ? `<img data-ed-img="logo" alt="Logo de ${esc(e.nombre)}">` : '<span class="m-texto-suave">Sin logo: el finiquito y los documentos salen con el nombre de la empresa.</span>'}</div>
+          <div class="rh-botones">${btn('edSubirLogo', e.logo_archivo_id ? 'Cambiar logo' : 'Subir logo', 'subir', 'm-btn-secundario m-btn-sm', 'Escoge una imagen PNG, JPG o WEBP para el finiquito y los demás documentos')}${e.logo_archivo_id ? btn('edQuitarLogo', 'Quitar', 'basura', 'm-btn-fantasma m-btn-sm', 'Los documentos salen solo con el nombre de la empresa') : ''}</div>
+          <input type="file" id="edArchivoLogo" accept="image/png,image/jpeg,image/webp" data-filtrar hidden></section>
+        <section class="rh-ed-caja"><h3 class="m-seccion-titulo">Sello para documentos</h3>
+          <div class="rh-logo-empresa rh-sello-empresa">${e.sello_archivo_id ? `<img data-ed-img="sello" alt="Sello de ${esc(e.nombre)}">` : (EXT.selloSVG ? EXT.selloSVG(e) : '')}</div>
+          <p class="m-ayuda">${e.sello_archivo_id ? 'Es la imagen que subieron.' : 'Sin imagen: los documentos llevan este sello que dibuja el sistema.'}</p>
+          <div class="rh-botones">${btn('edSubirSello', e.sello_archivo_id ? 'Cambiar sello' : 'Subir sello', 'subir', 'm-btn-secundario m-btn-sm', 'Escoge una imagen PNG con fondo transparente, de preferencia')}${e.sello_archivo_id ? btn('edQuitarSello', 'Quitar', 'basura', 'm-btn-fantasma m-btn-sm', 'Vuelve al sello que dibuja el sistema') : ''}</div>
+          <input type="file" id="edArchivoSello" accept="image/png,image/jpeg,image/webp" data-filtrar hidden></section>
+      </div><p class="m-ayuda">Lo de esta pestaña se guarda al momento.</p>`;
+    [['logo', e.logo_archivo_id], ['sello', e.sello_archivo_id]].forEach(([k, id]) => { const img = p.querySelector(`[data-ed-img="${k}"]`); if (img && id) D.verArchivo(id).then(a => { if (a) img.src = a.url; }).catch(() => null); });
+    const poner = async (campo, valor, txt) => { try { await D.guardar('empresas', { id: e.id, [campo]: valor }); e[campo] = valor; aviso(txt, 'exito', 2500); } catch (err) { falla(err); } panelMarca(v, e); };
+    [['Logo', 'logo_archivo_id', 'Logo guardado.'], ['Sello', 'sello_archivo_id', 'Sello guardado.']].forEach(([k, campo, txt]) => {
+      const sb = p.querySelector('#edSubir' + k), ar = p.querySelector('#edArchivo' + k);
+      sb.onclick = () => ar.click();
+      ar.onchange = async () => {
+        const f = ar.files && ar.files[0];
+        if (!f) return;
+        if (!/^image\//.test(f.type)) { aviso('Escoja una imagen PNG, JPG o WEBP.', 'aviso'); return; }
+        if (f.size > 2 * 1024 * 1024) aviso('La imagen pesa más de 2 MB. Se guarda igual; una más liviana carga más rápido.', 'aviso', 7000);
+        try { const id = await D.subirArchivo(e.id, f); await poner(campo, id, txt); } catch (err) { falla(err); }
+      };
+    });
+    const ql = p.querySelector('#edQuitarLogo'); if (ql) ql.onclick = async () => { if (await confirmar('Los documentos salen solo con el nombre de la empresa.', { si: 'Quitar logo', peligro: true, titulo: 'Quitar el logo' })) poner('logo_archivo_id', '', 'Logo quitado.'); };
+    const qs = p.querySelector('#edQuitarSello'); if (qs) qs.onclick = async () => { if (await confirmar('Los documentos salen con el sello que dibuja el sistema.', { si: 'Quitar sello', peligro: true, titulo: 'Quitar el sello' })) poner('sello_archivo_id', '', 'Sello quitado.'); };
   }
 
   Object.assign(ICO, {
@@ -1858,6 +2023,6 @@
     regalo: '<rect x="3" y="8" width="18" height="5" rx="1.5"/><path d="M5 13v8h14v-8"/><path d="M12 8v13"/><path d="M12 8c-1.5-3-5-3.5-5-1.2C7 8 9 8 12 8Zm0 0c1.5-3 5-3.5 5-1.2C17 8 15 8 12 8Z"/>',
     pasivo: '<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>'
   });
-  window.RRHHApp = { S, D, C, EXT, ICO, svg, esc, sinTildes, Q, MESES, DIAS, hoyISO, fecha, fechaLarga, diasHasta, iniciales, nombreDe, OP, txtOp, catNombre, aviso, falla, ventana, confirmar, campoHTML, leerForm, encabezado, recargarBtn, btn, luego, ir, pintar, puedeTrabajar, puedeAdministrar, esJefe, cargarXLSX, cargarExcelJS, editarSeccion, editarEmpresa, antiguedad, periodosDe, contratadoEl, periodosEntre, diasContratadoEntre, inicioAntiguedad, inicioTrasLiquidacion, diasAntiguedad, guardarPeriodos, marcarLiquidado, abrirReingreso, textoDias, diasEntreISO, clientesFirma, nitLimpio };
+  window.RRHHApp = { S, D, C, EXT, ICO, svg, esc, sinTildes, Q, MESES, DIAS, hoyISO, fecha, fechaLarga, diasHasta, iniciales, nombreDe, OP, txtOp, catNombre, aviso, falla, ventana, confirmar, campoHTML, leerForm, encabezado, recargarBtn, btn, luego, ir, pintar, puedeTrabajar, puedeAdministrar, esJefe, cargarXLSX, cargarExcelJS, editarSeccion, editarEmpresa, editarCliente, antiguedad, periodosDe, contratadoEl, periodosEntre, diasContratadoEntre, inicioAntiguedad, inicioTrasLiquidacion, diasAntiguedad, guardarPeriodos, marcarLiquidado, abrirReingreso, textoDias, diasEntreISO, clientesFirma, nitLimpio };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrancar); else setTimeout(arrancar);
 })();
