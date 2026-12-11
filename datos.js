@@ -435,6 +435,7 @@ window.RRHHDatos = (() => {
   function filtrar(ctx, t, filas) {
     if (t === 'empresas') return filas.filter(e => veEmpresa(ctx, e.id));
     if (t === 'firma_usuarios') return ctx.firma ? filas : [];
+    if (t === 'usuarios') return filas;
     return filas.filter(f => {
       if (!veDatos(ctx, f.empresa_id)) return false;
       const rol = rolEn(ctx, f.empresa_id);
@@ -489,6 +490,7 @@ window.RRHHDatos = (() => {
     return filas;
   }
   async function obtener(t, k) {
+    if (t === 'usuarios') return (await listar('usuarios')).find(u => u.id === k) || null;
     const f = await uno(t, k);
     if (!f) return null;
     const ctx = await contexto();

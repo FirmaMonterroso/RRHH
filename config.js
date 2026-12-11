@@ -10,7 +10,7 @@ window.RRHH_CONFIG = {
   logoCompleto: 'marca/logo-firma-hd.png',
   logoCompletoOscuro: 'marca/logo-firma-hd-oscuro.png',
   conFirma: true,
-  version: '0.14.0'
+  version: '0.14.1'
 };
 if (/[?&]real(=|&|$)/.test(location.search)) window.RRHH_CONFIG.modo = 'real';
 if (location.hostname === 'rrhh.monterroso.com.gt' && !/[?&]demo(=|&|$)/.test(location.search)) window.RRHH_CONFIG.modo = 'real';
