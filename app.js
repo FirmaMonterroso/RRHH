@@ -209,6 +209,9 @@
     paquete: [['hasta10', 'Hasta 10 empleados'], ['hasta30', 'Hasta 30 empleados'], ['hasta75', 'Hasta 75 empleados'], ['mas75', 'Más de 75 empleados']]
   };
   const PRECIO = { hasta10: 450, hasta30: 900, hasta75: 1800, mas75: 3000 };
+  const cuotaPlanTxt = e => { const p = e && e.plan_erp && typeof e.plan_erp === 'object' ? e.plan_erp : null; if (!p) return e && PRECIO[e.paquete] != null ? Q(PRECIO[e.paquete]) + ' al mes' : '—'; const c = Number(p.cuota) || 0; if (!(c > 0)) return 'Incluido en sus honorarios'; return p.cada === 'anio' ? Q(c * 11) + ' al año' : Q(c) + ' al mes'; };
+  const planCancelado = e => !!(e && e.plan_erp && typeof e.plan_erp === 'object' && e.plan_erp.estado === 'cancelada');
+  const chipCancelado = e => planCancelado(e) ? '<span class="m-estado rh-sin" title="El plan de RRHH se canceló en Planes y accesos del ERP">Plan cancelado</span>' : '';
   const paqueteDe = n => n <= 10 ? 'hasta10' : n <= 30 ? 'hasta30' : n <= 75 ? 'hasta75' : 'mas75';
   const txtOp = (k, v) => { const o = (OP[k] || []).find(x => x[0] === v); return o ? o[1] : (v || '—'); };
   const DEPTOS_GT = ['Alta Verapaz', 'Baja Verapaz', 'Chimaltenango', 'Chiquimula', 'El Progreso', 'Escuintla', 'Guatemala', 'Huehuetenango', 'Izabal', 'Jalapa', 'Jutiapa', 'Petén', 'Quetzaltenango', 'Quiché', 'Retalhuleu', 'Sacatepéquez', 'San Marcos', 'Santa Rosa', 'Sololá', 'Suchitepéquez', 'Totonicapán', 'Zacapa'];
@@ -781,7 +784,7 @@
       const mio = S.yo.membresias.find(m => m.empresa_id === e.id);
       const abierta = !!mio || e.acceso_firma;
       const n = S.conteos[e.id];
-      const paq = e.paquete ? `${esc(txtOp('paquete', e.paquete))} · <span class="rh-q1">${esc(Q(PRECIO[e.paquete]))}</span> al mes` : '—';
+      const paq = e.paquete ? `${esc(txtOp('paquete', e.paquete))} · <span class="rh-q1">${esc(cuotaPlanTxt(e))}</span>${planCancelado(e) ? ' ' + chipCancelado(e) : ''}` : '—';
       const que = abierta ? `Entrar a ${e.nombre}` : `Ver por qué no se puede entrar a ${e.nombre}`;
       return `<li class="rh-empresa${abierta ? '' : ' es-cerrada'}" data-empresa="${esc(e.id)}" title="${esc(que)}">
         <span class="m-codigo rh-insignia">${esc(iniciales(e.comercial || e.nombre))}</span>
@@ -1821,9 +1824,10 @@
             <p class="m-ayuda">${e.sello_archivo_id ? 'Es la imagen que subieron.' : 'Sin imagen: los documentos llevan este sello que dibuja el sistema.'}</p>
             ${puedeAdministrar() ? `<div class="rh-botones">${btn('subirSello', e.sello_archivo_id ? 'Cambiar sello' : 'Subir sello', 'subir', 'm-btn-secundario m-btn-sm', 'Imagen PNG con fondo transparente, de preferencia')}${e.sello_archivo_id ? btn('quitarSello', 'Quitar', 'basura', 'm-btn-fantasma m-btn-sm', 'Vuelve al sello dibujado') : ''}</div><input type="file" id="archivoSello" accept="image/png,image/jpeg,image/webp" hidden>` : ''}
           </section>
-          <section class="m-tarjeta"><div class="rh-seccion-cabeza"><h2 class="m-seccion-titulo">Paquete</h2></div>
-            <dl class="rh-datos"><div><dt>Contratado</dt><dd>${esc(txtOp('paquete', e.paquete))}</dd></div><div><dt>Cuota</dt><dd class="m-cifra">${Q(PRECIO[e.paquete])} al mes</dd></div><div><dt>Empleados activos</dt><dd>${activos}</dd></div></dl>
+          <section class="m-tarjeta"><div class="rh-seccion-cabeza"><h2 class="m-seccion-titulo">Paquete</h2>${chipCancelado(e)}</div>
+            <dl class="rh-datos"><div><dt>Contratado</dt><dd>${esc(txtOp('paquete', e.paquete))}</dd></div><div><dt>Cuota</dt><dd class="m-cifra">${esc(cuotaPlanTxt(e))}</dd></div><div><dt>Empleados activos</dt><dd>${activos}</dd></div></dl>
             ${sugerido !== e.paquete ? `<p class="rh-nota-chica">${svg('aviso')}Con ${activos} ${activos === 1 ? 'empleado activo' : 'empleados activos'} le corresponde «${esc(txtOp('paquete', sugerido))}» (${Q(PRECIO[sugerido])} al mes).</p>` : ''}
+            <p class="m-ayuda rh-paq-nota">${S.yo.firma ? 'Se cambia en el ERP › Planes y accesos.' : 'El paquete lo cambia la firma.'}</p>
           </section>
         </div>
       </div>`;
@@ -1832,9 +1836,9 @@
     await IGSS_CAT;
     ventana({
       titulo: 'Editar · ' + S.emp.nombre, ancho: 720,
-      cuerpo: `<div class="rh-form">${CAMPOS_EMPRESA.filter(c => c.k !== 'paquete' || S.yo.firma).map(c => campoHTML(c, S.emp[c.k], S.emp)).join('')}</div>${S.yo.firma ? '' : '<p class="m-ayuda">El paquete lo cambia la firma.</p>'}`,
+      cuerpo: `<div class="rh-form">${CAMPOS_EMPRESA.filter(c => c.k !== 'paquete').map(c => campoHTML(c, S.emp[c.k], S.emp)).join('')}</div><p class="m-ayuda">${S.yo.firma ? 'El paquete se cambia en el ERP › Planes y accesos.' : 'El paquete lo cambia la firma.'}</p>`,
       botones: [{ txt: 'Cancelar' }, { txt: 'Guardar', clase: 'm-btn-primario', accion: async v => {
-        const f = leerForm(v.cuerpo, CAMPOS_EMPRESA.filter(c => c.k !== 'paquete' || S.yo.firma));
+        const f = leerForm(v.cuerpo, CAMPOS_EMPRESA.filter(c => c.k !== 'paquete'));
         if (f.codigo_firma != null) f.codigo_firma = String(f.codigo_firma).replace(/\s+/g, '').toUpperCase();
         if (!f.nombre) { aviso('La razón social no puede quedar vacía.', 'aviso'); return false; }
         if (f.nit && !D.nitValido(f.nit)) aviso('El NIT no pasa la verificación de su dígito. Se guardó igual; revísalo.', 'aviso', 7000);

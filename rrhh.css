@@ -221,6 +221,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .rh-nota-aviso svg { color: var(--aviso); }
 .rh-nota-chica { display: flex; gap: var(--e-2); align-items: flex-start; margin: var(--e-3) 0 0; font-size: var(--t-xs); color: var(--aviso); }
 .rh-nota-chica svg { width: 15px; height: 15px; flex: none; }
+.rh-paq-nota { margin: var(--e-3) 0 0; }
 
 .rh-secciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: var(--e-4); align-items: start; }
 .rh-seccion, .rh-secciones .m-tarjeta, .rh-rejilla-2 .m-tarjeta { padding: var(--e-5); }

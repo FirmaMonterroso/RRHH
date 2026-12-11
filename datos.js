@@ -520,6 +520,7 @@ window.RRHHDatos = (() => {
         if (!rol && ctx.firma) throw new Error('El administrador de la empresa cerró el acceso de la firma. Solo él lo vuelve a abrir.');
         if (rol !== 'admin' && rol !== 'firma') throw new Error('Solo el administrador de la empresa o la firma pueden cambiar sus datos.');
         if (rol === 'firma' && 'acceso_firma' in fila && fila.acceso_firma !== antes.acceso_firma) throw new Error('El acceso de la firma lo enciende o apaga el administrador de la empresa.');
+        if (('paquete' in fila && fila.paquete !== antes.paquete) || ('plan_erp' in fila && JSON.stringify(fila.plan_erp) !== JSON.stringify(antes.plan_erp))) throw new Error('El paquete se cambia en el ERP › Planes y accesos.');
       }
     } else if (t === 'membresias' || t === 'usuarios') {
       if (t === 'membresias' && !puedeAdministrar(ctx, eid)) throw new Error('Solo el administrador de la empresa o la firma manejan los usuarios.');
