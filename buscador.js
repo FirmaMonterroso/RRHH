@@ -2,6 +2,8 @@
   'use strict';
   const plano = s => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
   const escH = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const CORTA_MAX = 12;
+  const PALOMA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
   const FLECHA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
   let pop = null, actual = null, activo = -1, vista = [], cuenta = 0;
 
@@ -22,6 +24,7 @@
   }
 
   function opciones(c) {
+    if (c.sug) return [...c.lista.options].filter(o => o.value).map(o => ({ v: o.value, t: o.value, sub: '', grupo: '', dis: false, q: plano(o.value) }));
     return [...c.sel.options].map(o => ({
       v: o.value,
       t: o.text,
@@ -29,12 +32,21 @@
       grupo: o.parentNode && o.parentNode.tagName === 'OPTGROUP' ? o.parentNode.label : '',
       dis: o.disabled,
       q: plano(o.text + ' ' + (o.dataset.clave || '') + ' ' + (o.dataset.sub || ''))
-    })).filter(o => o.v !== '' || !c.vacio);
+    })).filter(o => o.v !== '' || !c.vacio || c.corta);
   }
 
   function pintarEntrada(c) {
+    if (c.sug) return;
     const o = c.sel.selectedOptions[0];
     const vacia = !o || o.value === '';
+    if (c.corta) {
+      const tx = o ? o.text.trim() : '', nada = !tx || /^[—–-]$/.test(tx);
+      c.txt.textContent = nada ? 'Escoja una opción' : tx;
+      c.inp.classList.toggle('vacia', vacia);
+      c.inp.title = nada ? 'Toque para escoger una opción' : `${tx}. Toque para cambiar`;
+      c.inp.disabled = c.sel.disabled;
+      return;
+    }
     c.vacio = !!(c.sel.options[0] && c.sel.options[0].value === '');
     const ph = c.sel.dataset.buscarPh || 'Escriba o escoja';
     const textoVacio = c.vacio ? c.sel.options[0].text.trim() : '';
@@ -53,35 +65,44 @@
     const alto = vv ? vv.height + vv.offsetTop : window.innerHeight;
     const abajo = alto - r.bottom - 8, arriba = r.top - 8;
     const haciaArriba = abajo < 200 && arriba > abajo;
-    const max = Math.max(120, Math.min(300, haciaArriba ? arriba : abajo));
-    pop.style.left = Math.max(8, r.left) + 'px';
-    pop.style.width = Math.min(r.width, window.innerWidth - 16) + 'px';
+    const max = Math.max(120, Math.min(372, haciaArriba ? arriba : abajo));
+    const ancho = Math.min(window.innerWidth - 16, Math.max(r.width, 290));
+    pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - ancho - 8)) + 'px';
+    pop.style.width = ancho + 'px';
     pop.style.maxHeight = max + 'px';
     pop.classList.toggle('arriba', haciaArriba);
     if (haciaArriba) { pop.style.top = ''; pop.style.bottom = (window.innerHeight - r.top + 4) + 'px'; }
     else { pop.style.bottom = ''; pop.style.top = (r.bottom + 4) + 'px'; }
   }
 
+  function filaCorta(o, sel) {
+    const g = /^(.*\S)\s+\(([^()]+)\)$/.exec(o.t);
+    return `<span class="rh-combo-v" aria-hidden="true">${o.v === sel ? PALOMA : ''}</span><span class="rh-combo-t"><span>${escH(g ? g[1] : o.t.trim() || '—')}</span>${g ? `<small>${escH(g[2])}</small>` : ''}</span>`;
+  }
+
   function pintarLista(c, filtro) {
     const todas = opciones(c);
     const palabras = plano(filtro).split(/\s+/).filter(Boolean);
     vista = palabras.length ? todas.filter(o => palabras.every(p => o.q.includes(p))) : todas;
-    const sel = c.sel.value;
+    const sel = c.sug ? c.inp.value.trim() : c.sel.value;
     let html = '', grupo = null;
     vista.forEach((o, i) => {
       if (o.grupo && o.grupo !== grupo) { grupo = o.grupo; html += `<div class="rh-combo-grupo" role="presentation">${escH(grupo)}</div>`; }
-      html += `<div class="rh-combo-op${o.dis ? ' apagada' : ''}" role="option" id="rhComboOp${i}" data-i="${i}" aria-selected="${o.v === sel ? 'true' : 'false'}"${o.dis ? ' aria-disabled="true"' : ''}><b>${escH(o.t)}</b>${o.sub ? `<small>${escH(o.sub)}</small>` : ''}</div>`;
+      html += `<div class="rh-combo-op${o.dis ? ' apagada' : ''}" role="option" id="rhComboOp${i}" data-i="${i}" aria-selected="${o.v === sel ? 'true' : 'false'}"${o.dis ? ' aria-disabled="true"' : ''}>${c.corta ? filaCorta(o, sel) : `<b>${escH(o.t)}</b>${o.sub ? `<small>${escH(o.sub)}</small>` : ''}`}</div>`;
     });
-    if (!vista.length) html = `<div class="rh-combo-nada">Nada coincide con «${escH(filtro.trim())}». Pruebe con otra parte del nombre o con el código.</div>`;
+    if (c.corta) { if (!vista.length) html = '<div class="rh-combo-nada">Todavía no hay opciones en esta lista.</div>'; }
+    else if (!vista.length && c.sug) html = `<div class="rh-combo-nada">«${escH(filtro.trim())}» no está en la lista. Puede dejarlo escrito así.</div>`;
+    else if (!vista.length) html = `<div class="rh-combo-nada">Nada coincide con «${escH(filtro.trim())}». Pruebe con otra parte del nombre o con el código.</div>`;
     else {
-      const [uno, varios] = (c.sel.dataset.buscarCuenta || 'opción|opciones').split('|');
+      const [uno, varios] = ((c.sel && c.sel.dataset.buscarCuenta) || 'opción|opciones').split('|');
       const n = todas.length, tx = n === 1 ? uno : varios;
       html += `<div class="rh-combo-pie" role="presentation">${palabras.length && vista.length < n ? `${vista.length} de ${n} ${tx}` : `${n} ${tx} · escriba para filtrar`}</div>`;
     }
     pop.innerHTML = html;
+    pop.classList.toggle('corta', !!c.corta);
     pop.setAttribute('aria-label', c.etiqueta || 'Opciones');
     const iSel = vista.findIndex(o => o.v === sel);
-    marcar(c, palabras.length ? vista.findIndex(o => !o.dis) : iSel);
+    marcar(c, c.corta ? Math.max(iSel, vista.length ? 0 : -1) : palabras.length ? vista.findIndex(o => !o.dis) : iSel);
   }
 
   function marcar(c, i) {
@@ -117,6 +138,17 @@
 
   function elegir(c, o) {
     if (!o || o.dis) return;
+    if (c.sug) {
+      const otro = c.inp.value !== o.v;
+      cerrar(c);
+      if (!otro) return;
+      c.inp.value = o.v;
+      c.quieta = true;
+      c.inp.dispatchEvent(new Event('input', { bubbles: true }));
+      c.inp.dispatchEvent(new Event('change', { bubbles: true }));
+      c.quieta = false;
+      return;
+    }
     const cambio = c.sel.value !== o.v;
     c.sel.value = o.v;
     cerrar(c);
@@ -150,6 +182,86 @@
     pintarEntrada(c);
   }
 
+  const valorSel = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+  function seguir(c) {
+    Object.defineProperty(c.sel, 'value', { configurable: true, get() { return valorSel.get.call(this); }, set(v) { valorSel.set.call(this, v); if (actual !== c) pintarEntrada(c); } });
+    c.sel.focus = o => c.inp.focus(o);
+    c.sel.addEventListener('change', () => { if (actual !== c) pintarEntrada(c); });
+    new MutationObserver(() => { if (actual === c) pintarLista(c, c.escrito ? c.inp.value : ''); else pintarEntrada(c); })
+      .observe(c.sel, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled'] });
+  }
+  function ocultar(sel) {
+    sel.classList.add('rh-combo-oculto');
+    sel.tabIndex = -1;
+    sel.setAttribute('aria-hidden', 'true');
+  }
+
+  function acortar(sel) {
+    if (sel.dataset.combo || !sel.isConnected) return;
+    sel.dataset.combo = '1';
+    if (!sel.id) sel.id = 'rhCombo' + (++cuenta);
+    const caja = document.createElement('div');
+    caja.className = 'rh-combo';
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'm-entrada rh-combo-boton';
+    b.id = sel.id + '_lista';
+    b.setAttribute('role', 'combobox');
+    b.setAttribute('aria-haspopup', 'listbox');
+    b.setAttribute('aria-expanded', 'false');
+    b.setAttribute('aria-controls', 'rhComboLista');
+    b.innerHTML = `<span></span>${FLECHA}`;
+    const lab = document.querySelector(`label[for="${CSS.escape(sel.id)}"]`);
+    const etiqueta = sel.getAttribute('aria-label') || (lab ? lab.textContent.replace('*', '').trim() : '') || sel.title || '';
+    if (lab) lab.htmlFor = b.id; else b.setAttribute('aria-label', etiqueta || 'Escoger de la lista');
+    sel.parentNode.insertBefore(caja, sel);
+    caja.append(b, sel);
+    ocultar(sel);
+    const c = { sel, inp: b, txt: b.firstChild, caja, etiqueta, corta: true, escrito: false, vacio: false };
+    sel._combo = c;
+    pintarEntrada(c);
+    seguir(c);
+    const letra = k => {
+      const t = plano(k), de = i => vista.findIndex((o, n) => n > i && !o.dis && plano(o.t).startsWith(t));
+      const n = de(activo) >= 0 ? de(activo) : de(-1);
+      if (n >= 0) marcar(c, n);
+    };
+    b.addEventListener('click', () => { if (actual === c) { cerrar(c); return; } b.focus({ preventScroll: true }); abrir(c, ''); });
+    b.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== b) cerrar(c); }, 0));
+    b.addEventListener('keydown', ev => {
+      const k = ev.key, abierta = actual === c, sola = k.length === 1 && k !== ' ' && !ev.ctrlKey && !ev.metaKey && !ev.altKey;
+      if (k === 'ArrowDown' || k === 'ArrowUp') { ev.preventDefault(); if (abierta) mover(c, k === 'ArrowDown' ? 1 : -1); else abrir(c, ''); }
+      else if (k === 'Enter' || k === ' ') { ev.preventDefault(); if (abierta) elegir(c, vista[activo]); else abrir(c, ''); }
+      else if (k === 'Escape' && abierta) { ev.preventDefault(); ev.stopPropagation(); cerrar(c); }
+      else if ((k === 'Home' || k === 'End') && abierta) { ev.preventDefault(); marcar(c, k === 'Home' ? 0 : vista.length - 1); }
+      else if (sola) { ev.preventDefault(); if (!abierta) abrir(c, ''); letra(k); }
+    });
+  }
+
+  function sugerir(inp) {
+    const lista = document.getElementById(inp.getAttribute('list') || '');
+    if (inp.dataset.combo || !lista) return;
+    inp.dataset.combo = '1';
+    inp.removeAttribute('list');
+    inp.classList.add('rh-combo-sug');
+    inp.setAttribute('role', 'combobox');
+    inp.setAttribute('aria-autocomplete', 'list');
+    inp.setAttribute('aria-expanded', 'false');
+    inp.setAttribute('aria-controls', 'rhComboLista');
+    const lab = inp.id && document.querySelector(`label[for="${CSS.escape(inp.id)}"]`);
+    const c = { sug: true, inp, lista, caja: inp, etiqueta: lab ? lab.textContent.replace('*', '').trim() : '' };
+    inp.addEventListener('click', () => { if (actual !== c && !inp.disabled && !inp.readOnly) { abrir(c, ''); inp.select(); } });
+    inp.addEventListener('input', () => { if (!c.quieta) abrir(c, inp.value); });
+    inp.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== inp) cerrar(c); }, 0));
+    inp.addEventListener('keydown', ev => {
+      const k = ev.key, abierta = actual === c;
+      if (k === 'ArrowDown' || k === 'ArrowUp') { ev.preventDefault(); if (abierta) mover(c, k === 'ArrowDown' ? 1 : -1); else abrir(c, ''); }
+      else if (k === 'Enter' && abierta) { ev.preventDefault(); ev.stopPropagation(); if (activo >= 0) elegir(c, vista[activo]); else cerrar(c); }
+      else if (k === 'Escape' && abierta) { ev.preventDefault(); ev.stopPropagation(); cerrar(c); }
+      else if (k === 'Tab' && abierta) cerrar(c);
+    });
+  }
+
   function mejorar(sel) {
     if (sel.dataset.combo || !sel.isConnected) return;
     sel.dataset.combo = '1';
@@ -180,16 +292,11 @@
     btn.innerHTML = FLECHA;
     sel.parentNode.insertBefore(caja, sel);
     caja.append(inp, btn, sel);
-    sel.classList.add('rh-combo-oculto');
-    sel.tabIndex = -1;
-    sel.setAttribute('aria-hidden', 'true');
+    ocultar(sel);
     const c = { sel, inp, btn, caja, etiqueta, escrito: false, vacio: false };
     sel._combo = c;
     pintarEntrada(c);
-
-    sel.addEventListener('change', () => { if (actual !== c) pintarEntrada(c); });
-    new MutationObserver(() => { if (actual === c) pintarLista(c, c.escrito ? c.inp.value : ''); else pintarEntrada(c); })
-      .observe(sel, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled'] });
+    seguir(c);
 
     inp.addEventListener('focus', () => { pintarEntrada(c); inp.select(); });
     inp.addEventListener('mousedown', () => { if (actual !== c && !inp.disabled) setTimeout(() => { abrir(c, ''); inp.select(); }, 0); });
@@ -241,8 +348,11 @@
   }
   function revisar(raiz) {
     if (!raiz || raiz.nodeType !== 1) return;
-    if (raiz.matches('select[data-buscar]')) mejorar(raiz);
-    raiz.querySelectorAll('select[data-buscar]').forEach(mejorar);
+    const una = s => { if (s.multiple || s.size > 1) return; if (s.hasAttribute('data-buscar') || s.options.length > CORTA_MAX) mejorar(s); else acortar(s); };
+    if (raiz.matches('select')) una(raiz);
+    raiz.querySelectorAll('select').forEach(una);
+    if (raiz.matches('input[list]')) sugerir(raiz);
+    raiz.querySelectorAll('input[list]').forEach(sugerir);
     const fs = raiz.matches('input[data-filtrar]') ? [raiz] : raiz.querySelectorAll('input[data-filtrar]');
     fs.forEach(i => { if (i.value) filtrar(i); });
   }
@@ -254,6 +364,7 @@
       if (actual && !actual.caja.isConnected) cerrar(actual);
     }).observe(document.body, { childList: true, subtree: true });
     document.addEventListener('input', ev => { const t = ev.target; if (t && t.matches && t.matches('input[data-filtrar]')) filtrar(t); });
+    document.addEventListener('pointerdown', ev => { if (actual && (actual.corta || actual.sug) && !actual.caja.contains(ev.target) && !pop.contains(ev.target)) cerrar(actual); }, true);
     window.addEventListener('resize', colocar);
     if (window.visualViewport) window.visualViewport.addEventListener('resize', colocar);
     document.addEventListener('scroll', ev => { if (actual && !(pop && pop.contains(ev.target))) colocar(); }, true);
