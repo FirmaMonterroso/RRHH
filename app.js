@@ -516,7 +516,13 @@
           else if (sec === 'catalogos') { if (p[3] && CAT_TXT[p[3]]) S.catTab = p[3]; marco(pantallaCatalogos()); }
           else if (sec === 'usuarios' && puedeAdministrar()) marco(pantallaUsuarios());
           else if (sec === 'empresa') marco(pantallaDatosEmpresa());
-          else if (EXT.pantallas[sec] && EXT.pantallas[sec].puede()) marco(await EXT.pantallas[sec].pintar(p));
+          else if (EXT.pantallas[sec] && EXT.pantallas[sec].puede()) {
+            const armado = EXT.pantallas[sec].pintar(p);
+            const suyos = enlaces.splice(0);
+            const contenido = await armado;
+            enlaces.unshift(...suyos);
+            marco(contenido);
+          }
           else marco(pantallaNoExiste());
         }
       } else { ir(await rutaInicial()); return; }
