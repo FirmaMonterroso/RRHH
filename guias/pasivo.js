@@ -4,20 +4,20 @@ Guia.registrar('pasivo', ({ btn, chip, cif, fila, tabla, d, hoja, botones, ojo }
       fecha: '10/12/2026', hoy: false,
       kpis: ['Q 1,810.96', 'Q 29,156.72', 'Q 31,482.10', 'Q 412,860.45', 'Q 475,310.23'],
       gente: [
-        ['Ana Lucía Morales Pérez', '10 años, 10 meses, 10 días', 'Q 397.26', 'Q 6,475.34', 'Q 8,633.78', 'Q 210,071.23', 'Q 225,577.61'],
-        ['Byron Estuardo Chávez Ajú', '3 años, 9 meses, 10 días', 'Q 112.33', 'Q 1,830.96', 'Q 1,600.68', 'Q 20,683.47', 'Q 24,227.44'],
-        ['José Manuel Xicará Tum', '14 años, 5 meses, 23 días', 'Q 167.12', 'Q 2,724.11', 'Q 3,504.03', 'Q 117,855.34', 'Q 124,250.60'],
-        ['Kevin Josué López Sicán', '4 meses, 8 días', 'Q 109.59', 'Q 1,424.66', 'Q 712.33', 'Q 1,899.54', 'Q 4,146.12']
+        ['Trabajadora Ejemplo 1', '10 años, 10 meses, 10 días', 'Q 397.26', 'Q 6,475.34', 'Q 8,633.78', 'Q 210,071.23', 'Q 225,577.61'],
+        ['Trabajador Ejemplo 1', '3 años, 9 meses, 10 días', 'Q 112.33', 'Q 1,830.96', 'Q 1,600.68', 'Q 20,683.47', 'Q 24,227.44'],
+        ['Trabajador Ejemplo 4', '14 años, 5 meses, 23 días', 'Q 167.12', 'Q 2,724.11', 'Q 3,504.03', 'Q 117,855.34', 'Q 124,250.60'],
+        ['Trabajador Ejemplo 5', '4 meses, 8 días', 'Q 109.59', 'Q 1,424.66', 'Q 712.33', 'Q 1,899.54', 'Q 4,146.12']
       ]
     },
     fin: {
       fecha: '31/12/2026', hoy: true,
       kpis: ['Q 5,613.97', 'Q 32,959.99', 'Q 33,265.40', 'Q 416,972.18', 'Q 488,811.54'],
       gente: [
-        ['Ana Lucía Morales Pérez', '10 años, 11 meses', 'Q 1,231.51', 'Q 7,309.59', 'Q 9,050.91', 'Q 211,183.56', 'Q 228,775.57'],
-        ['Byron Estuardo Chávez Ajú', '3 años, 10 meses', 'Q 348.22', 'Q 2,066.85', 'Q 1,718.63', 'Q 20,997.99', 'Q 25,131.69'],
-        ['José Manuel Xicará Tum', '14 años, 6 meses, 14 días', 'Q 518.08', 'Q 3,075.07', 'Q 3,679.50', 'Q 118,323.29', 'Q 125,595.94'],
-        ['Kevin Josué López Sicán', '4 meses, 29 días', 'Q 339.73', 'Q 1,654.79', 'Q 827.40', 'Q 2,206.39', 'Q 5,028.31']
+        ['Trabajadora Ejemplo 1', '10 años, 11 meses', 'Q 1,231.51', 'Q 7,309.59', 'Q 9,050.91', 'Q 211,183.56', 'Q 228,775.57'],
+        ['Trabajador Ejemplo 1', '3 años, 10 meses', 'Q 348.22', 'Q 2,066.85', 'Q 1,718.63', 'Q 20,997.99', 'Q 25,131.69'],
+        ['Trabajador Ejemplo 4', '14 años, 6 meses, 14 días', 'Q 518.08', 'Q 3,075.07', 'Q 3,679.50', 'Q 118,323.29', 'Q 125,595.94'],
+        ['Trabajador Ejemplo 5', '4 meses, 29 días', 'Q 339.73', 'Q 1,654.79', 'Q 827.40', 'Q 2,206.39', 'Q 5,028.31']
       ]
     }
   };
@@ -28,9 +28,9 @@ Guia.registrar('pasivo', ({ btn, chip, cif, fila, tabla, d, hoja, botones, ojo }
       ${cinco([cif('Aguinaldo', c.kpis[0], 'desde el 1 de diciembre'), cif('Bono 14', c.kpis[1], 'desde el 1 de julio'), cif('Vacaciones', c.kpis[2], 'saldo y año en curso'), cif('Indemnización', c.kpis[3], 'si todos salieran hoy sin causa'), cif('Total', c.kpis[4], 'pasivo laboral')], 'kpis')}
       ${cinco([cif('Apartar cada mes · aguinaldo', 'Q 5,508.33'), cif('Bono 14', 'Q 5,508.33'), cif('Vacaciones', 'Q 2,754.17'), cif('Indemnización', 'Q 7,344.44'), cif('Total al mes', 'Q 21,115.27')], 'apartar')}
       ${ojo('Vacaciones: el saldo de años cumplidos que muestra «Vacaciones y permisos» más lo proporcional del año en curso. Indemnización: es lo que tocaría si la persona saliera hoy por despido sin causa; es un pasivo posible, no una deuda segura.', 'nota')}
-      ${tabla(['Persona', 'Aguinaldo', 'Bono 14', 'Vacaciones', 'Indemnización', 'Total'], c.gente.map(([n, t, ag, b14, vac, ind, tot], i) => fila([`<b>${n}</b><br><small>${t}</small>`, d(ag), d(b14), d(vac), d(ind), d(`<b>${tot}</b>`)], i === 0 ? 'filaAna' : '')), 'lista')}`;
+      ${tabla(['Persona', 'Aguinaldo', 'Bono 14', 'Vacaciones', 'Indemnización', 'Total'], c.gente.map(([n, t, ag, b14, vac, ind, tot], i) => fila([`<b>${n}</b><br><small>${t}</small>`, d(ag), d(b14), d(vac), d(ind), d(`<b>${tot}</b>`)], i === 0 ? 'filaGerente' : '')), 'lista')}`;
   };
-  const hojaAna = hoja('Ana Lucía Morales Pérez · Al 10/12/2026 · 10 años, 10 meses, 10 días en la empresa', tabla(['Concepto', 'Quetzales'], [
+  const hojaGerente = hoja('Trabajadora Ejemplo 1 · Al 10/12/2026 · 10 años, 10 meses, 10 días en la empresa', tabla(['Concepto', 'Quetzales'], [
     fila(['<b>Aguinaldo</b><br><small>Q 14,500.00 × 10 / 365 días (desde el 01/12/2026)</small>', d('Q 397.26')], 'dAg'),
     fila(['<b>Bono 14</b><br><small>Q 14,500.00 × 163 / 365 días (desde el 01/07/2026)</small>', d('Q 6,475.34')]),
     fila(['<b>Vacaciones</b><br><small>17.86 días (5 días de saldo + lo proporcional desde el 01/02/2026) × Q 483.33 diario</small>', d('Q 8,633.78')], 'dVac'),
@@ -50,7 +50,7 @@ Guia.registrar('pasivo', ({ btn, chip, cif, fila, tabla, d, hoja, botones, ojo }
       ] },
       { k: 'persona', t: '2 · Persona por persona', e0: { h3: 'Prestaciones a la fecha', area: area('hoy') }, tomas: [
         { t: 'Cada persona activa con su tiempo en la empresa y lo que se le va debiendo de cada prestación.', en: 'lista', ms: 4800 },
-        { t: 'Al tocar a la persona se abre de dónde sale cada monto.', en: 'filaAna', clic: true, luego: { hoja: hojaAna, hojaAncha: true } },
+        { t: 'Al tocar a la persona se abre de dónde sale cada monto.', en: 'filaGerente', clic: true, luego: { hoja: hojaGerente, hojaAncha: true } },
         { t: 'Aguinaldo y Bono 14: la base por los días que lleva del período, entre 365.', en: 'dAg', ms: 4400 },
         { t: 'Vacaciones: los días de saldo más lo proporcional desde su último aniversario, por su salario diario.', en: 'dVac', ms: 4800 },
         { t: 'Indemnización: la base con un sexto de aguinaldo y un sexto de Bono 14, por los días laborados entre 365.', en: 'dInd', ms: 5000 },

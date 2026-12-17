@@ -2,26 +2,26 @@ Guia.registrar('igss', ({ svg, IC, btn, chip, chips, cif, d, hoja, campo, botone
   const fl = (cols, t, g) => `<div class="gv-fila" style="grid-template-columns:${t}"${g ? ` data-g="${g}"` : ''}>${cols.map(c => `<span>${c}</span>`).join('')}</div>`;
   const COL = '2.4fr 1.3fr 1fr';
   const GENTE = [
-    ['Ana Lucía Pérez Gómez', '198765432', '7512', 'Mes completo', 'Q 4,200.00'],
-    ['Carlos Méndez Ruiz', '201456789', '8322', 'Mes completo', 'Q 3,942.50'],
-    ['José Ixcot Tum', '187654321', '7512', 'Mes completo', 'Q 3,900.00'],
-    ['Lucía Herrera Sandoval', '176543210', '1221', 'Mes completo', 'Q 12,000.00'],
-    ['María Fernanda López Cux', '204567891', '4211', 'Mes completo', 'Q 3,600.00'],
-    ['Mario López Ajú', '193456782', '1232', 'Mes completo', 'Q 6,500.00'],
-    ['Rosa Tzul Chán', '209876543', '', 'Mes completo', 'Q 4,200.00']
+    ['Trabajadora Ejemplo 1', '198765432', '7512', 'Mes completo', 'Q 4,200.00'],
+    ['Trabajador Ejemplo 2', '201456789', '8322', 'Mes completo', 'Q 3,942.50'],
+    ['Trabajador Ejemplo 3', '187654321', '7512', 'Mes completo', 'Q 3,900.00'],
+    ['Trabajadora Ejemplo 4', '176543210', '1221', 'Mes completo', 'Q 12,000.00'],
+    ['Trabajadora Ejemplo 5', '204567891', '4211', 'Mes completo', 'Q 3,600.00'],
+    ['Trabajador Ejemplo 6', '193456782', '1232', 'Mes completo', 'Q 6,500.00'],
+    ['Trabajadora Ejemplo 7', '209876543', '', 'Mes completo', 'Q 4,200.00']
   ];
-  const TXT = '2.2.0|10/12/2026|284519|11|2026|Panificadora La Espiga|48219371|gerencia@laespiga.demo|0\n[centros]\n1|Panificadora La Espiga|4a. calle 5-20|1|77654321||Lucía Herrera|gerencia@laespiga.demo|9|1|1071|\n[empleados]\n1|198765432|Ana|Lucía|Pérez|Gómez||4200|||1|56473829|7512|P||1||TC||\n…\n[juramento]\nBAJO MI EXCLUSIVA Y ABSOLUTA RESPONSABILIDAD, DECLARO…\n[finplanilla]';
+  const TXT = '2.2.0|10/12/2026|284519|11|2026|Panificadora La Espiga|48219371|gerencia@laespiga.demo|0\n[centros]\n1|Panificadora La Espiga|4a. calle 5-20|1|77654321||Administrador Ejemplo|gerencia@laespiga.demo|9|1|1071|\n[empleados]\n1|198765432|Trabajadora||Ejemplo|1||4200|||1|56473829|7512|P||1||TC||\n…\n[juramento]\nBAJO MI EXCLUSIVA Y ABSOLUTA RESPONSABILIDAD, DECLARO…\n[finplanilla]';
   const vista = op => {
     const o = op || {}, lleno = !!o.lleno;
     const filas = GENTE.map(([n, af, oc, mov, sal], i) => fl([`<b>${n}</b><br><small>Afiliación ${af} · ocupación ${oc || (lleno ? '5220' : '—')}</small>`, mov, d(`<b>${sal}</b>`)], COL, i === 0 ? 'fila1' : ''));
-    const err = lleno ? '' : `<div class="gv-aviso" data-g="errores" style="background:var(--peligro-fondo);color:var(--peligro)">${svg(IC.alerta)} <span>Un error · el IGSS puede rechazar el archivo. Rosa Tzul Chán: falta el código de ocupación del IGSS (4 números).</span>${btn('Llenar', 'llenar')}</div>`;
+    const err = lleno ? '' : `<div class="gv-aviso" data-g="errores" style="background:var(--peligro-fondo);color:var(--peligro)">${svg(IC.alerta)} <span>Un error · el IGSS puede rechazar el archivo. Trabajadora Ejemplo 7: falta el código de ocupación del IGSS (4 números).</span>${btn('Llenar', 'llenar')}</div>`;
     const ver = `<div class="gv-barra-t" data-g="vertxt"><span>${o.txt ? '▾' : '▸'} Ver el archivo · IGSS Panificadora La Espiga Nov26.txt</span></div>${o.txt ? `<div class="gv-barra-t"><span>Codificación del archivo:</span>${chips([chip('ANSI', 'on', 'ansi'), chip('UTF-8')])}</div><pre style="margin:0;padding:8px;border-radius:6px;background:var(--bg3);font-size:9.5px;white-space:pre-wrap">${TXT}</pre>` : ''}`;
     return `<div class="gv-barra-t"><span data-g="mes">‹ <b>Noviembre 2026</b> ›</span>${botones([btn('Bajar el .txt', 'bajar', true), btn('Copiar', 'copiar')])}</div>
       <div class="gv-cifs" data-g="cifras" style="grid-template-columns:repeat(5,1fr)">${cif('Personas', '7', 'cotizan este mes')}${cif('Salarios', 'Q 38,342.50', 'base del IGSS')}${cif('Cuota laboral', 'Q 1,851.94', '4.83 %')}${cif('Patronal, IRTRA e INTECAP', 'Q 4,858.00', '10.67 % + 1 % + 1 %')}${cif('Total al IGSS', 'Q 6,709.94', 'a pagar del mes')}</div>
       ${o.txt ? '' : err + ojo('Un aviso · no detienen el archivo. La planilla de noviembre 2026 no está cerrada: los salarios pueden cambiar.', 'avisos')}
       ${o.txt ? ver : `<div class="gv-tabla" data-g="lista">${fl(['<b>Persona</b>', '<b>Movimiento</b>', '<b>Salario</b>'], COL)}${filas.slice(0, 5).join('')}</div>${ver}`}`;
   };
-  const hojaLlenar = hoja('Editar · Rosa Tzul Chán', `${suave('IGSS. Cada cambio queda en su historia.')}
+  const hojaLlenar = hoja('Editar · Trabajadora Ejemplo 7', `${suave('IGSS. Cada cambio queda en su historia.')}
     <div class="gv-cifs" style="grid-template-columns:repeat(2,1fr)">${campo('Afiliación al IGSS', '209876543')}${campo('Tipo de salario (IGSS)', '1 · Salario base mensual')}${campo('Código de ocupación (IGSS)', '5220 · CIUO-88 del IGSS; va en el archivo del mes', 'ocupacion')}${campo('Tiempo de contrato (IGSS)', 'Tiempo completo')}</div>
     ${campo('Cotiza al IGSS', 'Sí · se le descuenta el 4.83 %')}`, botones([btn('Cancelar'), btn('Guardar', 'guardar', true)]));
   return {

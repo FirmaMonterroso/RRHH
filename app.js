@@ -722,7 +722,7 @@
   function enlazar() { enlaces.splice(0).forEach(fn => { try { fn(); } catch (e) { falla(e); } }); }
   const luego = fn => enlaces.push(fn);
 
-  const GUIA_V = '0.15.0';
+  const GUIA_V = '0.15.3';
   const GUIAS = new Set(['empresas', 'inicio', 'empleados', 'empleado', 'catalogos', 'usuarios', 'empresa', 'planilla', 'novedades', 'prestaciones', 'liquidaciones', 'pasivo', 'igss', 'isr', 'libro', 'informe', 'vacaciones', 'asistencia', 'portal', 'documentos', 'indicadores', 'asistente', 'evaluaciones', 'vacantes']);
   function guiaDeRuta(p) { if (p[0] === 'empresas') return 'empresas'; if (p[0] !== 'e' || !p[1]) return ''; const s = p[2] || 'inicio'; return SEC_DE[s] || s; }
   function ponerBirrete(p) {
@@ -1062,7 +1062,7 @@
   const comoSaludo = () => { const ps = String(S.yo.nombre || '').trim().split(/\s+/).filter(Boolean); return String(S.yo.saludo || '').trim() || (TITULO.test(ps[0] || '') && ps[1] ? ps[0] + ' ' + ps[1] : ps[0] || ''); };
   const CAMPOS_CUENTA = [
     { k: 'nombre', l: 'Nombre completo', req: 1, ancho: 1, ayuda: 'Sale en Usuarios, en la bitácora y en las firmas' },
-    { k: 'saludo', l: 'Cómo le saludamos', ph: 'Lic. Antonio', ayuda: 'Sale en el saludo de Inicio. Si lo deja vacío, va su primer nombre' }
+    { k: 'saludo', l: 'Cómo le saludamos', ph: 'Lic. Ejemplo', ayuda: 'Sale en el saludo de Inicio. Si lo deja vacío, va su primer nombre' }
   ];
   function miCuenta() {
     ventana({
@@ -1536,7 +1536,7 @@
   async function bajarPlantilla() {
     const X = await cargarXLSX();
     const enc = COLS_EXCEL.filter(([k]) => !['codigo', 'estado', 'fecha_baja'].includes(k)).map(x => x[1]);
-    const ej = { 'Nombres': 'Juan Carlos', 'Apellidos': 'Pérez López', 'DPI': '1234567890101', 'Fecha de nacimiento': '15/04/1990', 'Género (F/M)': 'M', 'Estado civil': 'Casado(a)', 'Fecha de ingreso': '01/02/2024', 'Departamento': 'Administración', 'Puesto': 'Contador', 'Tipo de contrato': 'Indefinido', 'Jornada': 'Diurna', 'Salario': 5000, 'Bonificación incentivo': 250, 'Forma de pago': 'Depósito', 'Banco': 'Banco Industrial' };
+    const ej = { 'Nombres': 'Trabajador', 'Apellidos': 'Ejemplo', 'DPI': '1234567890101', 'Fecha de nacimiento': '15/04/1990', 'Género (F/M)': 'M', 'Estado civil': 'Casado(a)', 'Fecha de ingreso': '01/02/2024', 'Departamento': 'Administración', 'Puesto': 'Contador', 'Tipo de contrato': 'Indefinido', 'Jornada': 'Diurna', 'Salario': 5000, 'Bonificación incentivo': 250, 'Forma de pago': 'Depósito', 'Banco': 'Banco Industrial' };
     const ws = X.utils.aoa_to_sheet([enc, enc.map(h => ej[h] == null ? '' : ej[h])]);
     ws['!cols'] = enc.map(h => ({ wch: Math.max(12, h.length + 2) }));
     const wb = X.utils.book_new();

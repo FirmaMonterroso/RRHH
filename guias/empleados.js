@@ -1,13 +1,13 @@
 Guia.registrar('empleados', ({ btn, chip, chips, fila, tabla, d, cajita, hoja, campo, botones, ok, suave, busca }) => {
   const ACT = [
-    ['EMP-001', 'Ana Lucía Morales Pérez', 'Gerente general', 'Administración', '01/02/2016', 'Q 14,500.00', 100],
-    ['EMP-002', 'Sofía Alejandra Ramírez Coj', 'Contadora', 'Administración', '02/05/2019', 'Q 8,200.00', 100],
-    ['EMP-003', 'Marco Antonio Pineda Rivas', 'Encargado de RRHH', 'Administración', '11/01/2021', 'Q 7,200.00', 100],
-    ['EMP-004', 'José Manuel Xicará Tum', 'Maestro panadero', 'Producción', '18/06/2012', 'Q 6,100.00', 92],
-    ['EMP-005', 'Byron Estuardo Chávez Ajú', 'Ayudante de panadería', 'Producción', '01/03/2023', 'Q 4,100.00', 96],
-    ['EMP-006', 'Kevin Josué López Sicán', 'Ayudante de panadería', 'Producción', '03/08/2026', 'Q 4,000.00', 64]
+    ['EMP-005', 'Trabajador Ejemplo 1', 'Ayudante de panadería', 'Producción', '01/03/2023', 'Q 4,100.00', 96],
+    ['EMP-004', 'Trabajador Ejemplo 4', 'Maestro panadero', 'Producción', '18/06/2012', 'Q 6,100.00', 92],
+    ['EMP-006', 'Trabajador Ejemplo 5', 'Ayudante de panadería', 'Producción', '03/08/2026', 'Q 4,000.00', 64],
+    ['EMP-003', 'Trabajador Ejemplo 7', 'Encargado de RRHH', 'Administración', '11/01/2021', 'Q 7,200.00', 100],
+    ['EMP-001', 'Trabajadora Ejemplo 1', 'Gerente general', 'Administración', '01/02/2016', 'Q 14,500.00', 100],
+    ['EMP-002', 'Trabajadora Ejemplo 5', 'Contadora', 'Administración', '02/05/2019', 'Q 8,200.00', 100]
   ];
-  const BAJA = [['EMP-012', 'Luis Fernando Cabrera Solís', 'Maestro panadero', 'Producción', '05/02/2024', 'Q 5,900.00', 100]];
+  const BAJA = [['EMP-012', 'Trabajador Ejemplo 6', 'Maestro panadero', 'Producción', '05/02/2024', 'Q 5,900.00', 100]];
   const arriba = extra => `${botones([btn('Importar Excel', 'importar'), btn('Nuevo empleado', 'nuevo', true), btn('Excel', 'excel')], 'botonesArriba')}${extra || ''}`;
   const lista = op => {
     op = op || {};
@@ -19,7 +19,7 @@ Guia.registrar('empleados', ({ btn, chip, chips, fila, tabla, d, cajita, hoja, c
       cajita(m.includes(i)),
       `<b>${n}</b><br><small>${baja ? 'Reingreso · ' : ''}${c} · ${p}</small>`,
       dep, ing, d(sal),
-      chip(pct + '%', pct === 100 ? 'verde' : 'ambar', i === 5 ? 'perfil' : ''),
+      chip(pct + '%', pct === 100 ? 'verde' : 'ambar', n === 'Trabajador Ejemplo 5' ? 'perfil' : ''),
       chip(baja ? 'De baja' : 'Activo', baja ? 'rojo' : 'verde')
     ], i === 0 ? 'fila1' : '')), 'lista')}`;
   };
@@ -27,7 +27,7 @@ Guia.registrar('empleados', ({ btn, chip, chips, fila, tabla, d, cajita, hoja, c
   const paso = (t, sub, b, g) => `<div class="gv-cif"${g ? ` data-g="${g}"` : ''}><b style="font-size:13px">${t}</b><small>${sub}</small>${b ? `<div style="margin-top:6px">${b}</div>` : ''}</div>`;
   const hojaImportar = vista => hoja('Importar empleados desde Excel', `<p class="gv-suave">Usa la plantilla. Si alguien ya está (mismo DPI) solo se llenan sus datos vacíos: nunca se duplica.</p>
     <div class="gv-cifs" style="grid-template-columns:repeat(2,1fr)">${paso('1 · La plantilla', 'Una fila por persona. Departamento, puesto y los demás catálogos se escriben con su nombre; si no existen, se crean.', btn('Bajar plantilla', 'plantilla'), 'pPlantilla')}${paso('2 · Tu archivo', 'Excel (.xlsx o .xls) o CSV.', btn(vista ? 'nuevos-diciembre.xlsx' : 'Elegir archivo', 'archivo'))}</div>
-    ${vista ? `${chips([chip('2 nuevos', 'verde'), chip('1 ya están'), chip('1 por revisar (no se importan)', 'rojo')], 'resumenImp')}${tabla(['Fila', 'Nombre', 'Qué pasa'], [fila(['2', 'Wendy Carolina Ajanel Sic', chip('Nuevo', 'verde')]), fila(['3', 'Héctor Rolando Batz Cumes', `${chip('Nuevo', 'verde')} <small>Se crea puesto «Panadero de turno»</small>`]), fila(['4', 'Kevin Josué López Sicán', `${chip('Ya está')} <small>Ya está: se llenan 2 datos vacíos</small>`]), fila(['5', '—', `${chip('Revisar', 'rojo')} <small>Sin nombre</small>`])])}` : ''}`, botones([btn('Cancelar'), btn('Importar', 'importarOk', true)]));
+    ${vista ? `${chips([chip('2 nuevos', 'verde'), chip('1 ya están'), chip('1 por revisar (no se importan)', 'rojo')], 'resumenImp')}${tabla(['Fila', 'Nombre', 'Qué pasa'], [fila(['2', 'Trabajadora Ejemplo 7', chip('Nuevo', 'verde')]), fila(['3', 'Trabajador Ejemplo 9', `${chip('Nuevo', 'verde')} <small>Se crea puesto «Panadero de turno»</small>`]), fila(['4', 'Trabajador Ejemplo 5', `${chip('Ya está')} <small>Ya está: se llenan 2 datos vacíos</small>`]), fila(['5', '—', `${chip('Revisar', 'rojo')} <small>Sin nombre</small>`])])}` : ''}`, botones([btn('Cancelar'), btn('Importar', 'importarOk', true)]));
   return {
     titulo: 'Cómo se trabaja Empleados', pantalla: { titulo: 'Empleados', menu: 1 },
     para: 'El expediente de cada persona de la empresa: se busca, se filtra, se marcan varias para cambiarlas juntas y se toca un nombre para abrir su ficha.',

@@ -505,16 +505,17 @@
   }
 
   function quien(q) {
-    const toks = new Set(q.split(/[^a-z0-9ñ]+/).filter(x => x.length > 2));
+    const toks = new Set(q.split(/[^a-z0-9ñ]+/).filter(x => x.length > 2 || /^\d+$/.test(x)));
     let mejor = null, pts = 0;
-    S.empleados.forEach(e => { const n = sinTildes(nombreDe(e)).split(/\s+/).filter(x => x.length > 2); const p = n.filter(x => toks.has(x)).length + (toks.has(sinTildes(corto(e))) ? 0.5 : 0); if (p > pts) { pts = p; mejor = e; } });
+    S.empleados.forEach(e => { const n = sinTildes(nombreDe(e)).split(/\s+/).filter(x => x.length > 2 || /^\d+$/.test(x)); const num = n.filter(x => /^\d+$/.test(x)); if (num.length && !num.some(x => toks.has(x))) return; const p = n.filter(x => toks.has(x)).length + (toks.has(sinTildes(corto(e))) ? 0.5 : 0); if (p > pts) { pts = p; mejor = e; } });
     return pts >= 1 ? mejor : null;
   }
   const boton = (acc, txt, ico) => `<button type="button" class="m-chip-accion" data-asis-acc="${esc(acc)}" title="${esc(txt)}">${ico ? svg(ico) : ''}${esc(txt)}</button>`;
   const lista = xs => `<ul class="rh-asis-ul">${xs.map(x => `<li>${x}</li>`).join('')}</ul>`;
   function responder(texto) {
-    const q = sinTildes(texto);
-    const e = quien(q);
+    const pregunta = sinTildes(texto);
+    const e = quien(pregunta);
+    const q = e ? pregunta.split(sinTildes(nombreDe(e))).join(' ') : pregunta;
     const tiene = re => re.test(q);
     if (tiene(/vacacion/)) {
       if (e && T()) { const s = T().saldo(e); if (!s) return `${esc(nombreDe(e))} no tiene fecha de ingreso en su ficha: así no se calculan sus vacaciones.`; return `<p><b>${esc(nombreDe(e))}</b> tiene <b>${s.saldo} ${s.saldo === 1 ? 'día' : 'días'}</b> de vacaciones disponibles.</p>${lista([`Ganó ${s.ganados} desde el ${esc(fecha(s.desde))}`, `Tomó ${s.tomados}`, s.pendientes ? `Pidió ${s.pendientes} que esperan aprobación` : 'No tiene solicitudes pendientes', `Su próximo aniversario es el ${esc(fecha(s.prox))}`])}<p>Se ganan 15 días hábiles por cada año cumplido (Art. 130 del Código de Trabajo).</p>${boton('ir:vacaciones', 'Abrir vacaciones', 'calendario')}`; }
@@ -539,14 +540,14 @@
     if (tiene(/respond|respuesta|contest|solicitud/)) return `<p>Escoja la solicitud y qué se le contesta; le llega a su portal.</p>${boton('red:respuesta', 'Redactar respuesta', 'portal')}`;
     if (e && tiene(/ficha|dato|falta|incomplet/)) { const xs = revisar(K.hoyPer()).filter(x => x.e.id === e.id); return xs.length ? `<p>De ${esc(nombreDe(e))} sale esto:</p>${lista(xs.map(x => esc(x.txt)))}${boton('emp:' + e.id, 'Abrir su ficha', 'personas')}` : `<p>La ficha de ${esc(nombreDe(e))} está bien.</p>${boton('emp:' + e.id, 'Abrir su ficha', 'personas')}`; }
     if (e && tiene(/salario|sueldo|gana|paga|liquido/)) { if (!A.puedeTrabajar()) return '<p>Su rol no ve salarios.</p>'; const c = calcMes(e, K.hoyPer()).c; return `<p>${esc(nombreDe(e))} gana <b>${Q(K.salarioEn(e, K.hoyPer()))}</b> al mes más ${Q(c.bonif)} de bonificación. Este mes recibe cerca de <b>${Q(c.liquido)}</b> líquido, después de ${Q(c.totalDesc)} de descuentos.</p>${boton('emp:' + e.id, 'Abrir su ficha', 'personas')}`; }
-    if (e) return `<p>¿Qué quiere saber de ${esc(nombreDe(e))}? Por ejemplo:</p>${lista([`¿Cuántas vacaciones tiene ${esc(corto(e))}?`, `¿Qué le falta a la ficha de ${esc(corto(e))}?`, `¿Cuánto gana ${esc(corto(e))}?`])}`;
-    return `<p>En la demo respondo preguntas de ejemplo sobre esta empresa y la ley laboral. Pruebe con:</p>${lista(['¿Qué falta revisar antes del cierre?', '¿Cuántas vacaciones tiene Carlos?', '¿Cómo se calcula la indemnización?', '¿Cuál es el salario mínimo?'])}<p>Con la IA real (F9) responderá cualquier pregunta.</p>`;
+    if (e) return `<p>¿Qué quiere saber de ${esc(nombreDe(e))}? Por ejemplo:</p>${lista([`¿Cuántas vacaciones tiene ${esc(nombreDe(e))}?`, `¿Qué le falta a la ficha de ${esc(nombreDe(e))}?`, `¿Cuánto gana ${esc(nombreDe(e))}?`])}`;
+    return `<p>En la demo respondo preguntas de ejemplo sobre esta empresa y la ley laboral. Pruebe con:</p>${lista(['¿Qué falta revisar antes del cierre?', '¿Cuántas vacaciones tiene Trabajador Ejemplo 2?', '¿Cómo se calcula la indemnización?', '¿Cuál es el salario mínimo?'])}<p>Con la IA real (F9) responderá cualquier pregunta.</p>`;
   }
 
   function sugerencias(sec) {
     const p = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
     const e = sec === 'empleado' ? S.empleados.find(x => x.id === p[3]) : null;
-    if (e) return [`¿Cuántas vacaciones tiene ${corto(e)}?`, `¿Qué le falta a la ficha de ${corto(e)}?`, `Redactar una llamada de atención para ${corto(e)}`];
+    if (e) return [`¿Cuántas vacaciones tiene ${nombreDe(e)}?`, `¿Qué le falta a la ficha de ${nombreDe(e)}?`, `Redactar una llamada de atención para ${nombreDe(e)}`];
     return ({
       inicio: ['¿Qué falta revisar antes del cierre?', '¿Quién cumple años pronto?', '¿Cuántos empleados hay?'],
       empleados: ['¿Cuántos empleados hay?', '¿Qué contratos vencen?', '¿Cuál es el salario mínimo?'],

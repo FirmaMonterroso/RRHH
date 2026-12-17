@@ -1,7 +1,7 @@
 Guia.registrar('libro', ({ btn, cif, cifs, d, cajita, hoja, campo, botones, ojo, suave }) => {
   const fl = (cols, t, g) => `<div class="gv-fila" style="grid-template-columns:${t}"${g ? ` data-g="${g}"` : ''}>${cols.map(c => `<span>${c}</span>`).join('')}</div>`;
   const COL = '22px 2.4fr 0.6fr 1fr 1fr 1fr';
-  const NOM = ['Ana Lucía Pérez Gómez', 'Carlos Méndez Ruiz', 'José Ixcot Tum', 'Lucía Herrera Sandoval', 'María Fernanda López Cux', 'Mario López Ajú', 'Rosa Tzul Chán'];
+  const NOM = ['Trabajadora Ejemplo 1', 'Trabajador Ejemplo 2', 'Trabajador Ejemplo 3', 'Trabajadora Ejemplo 4', 'Trabajadora Ejemplo 5', 'Trabajador Ejemplo 6', 'Trabajadora Ejemplo 7'];
   const DATOS = {
     2025: { dev: 'Q 548,800.00', liq: 'Q 519,685.21', igss: 'Q 21,850.92', filas: [['Q 61,800.00', 'Q 2,434.32', 'Q 59,365.68'], ['Q 56,200.00', 'Q 2,202.48', 'Q 53,997.52'], ['Q 57,600.00', 'Q 3,460.44', 'Q 54,139.56'], ['Q 171,000.00', 'Q 11,557.44', 'Q 159,442.56'], ['Q 53,400.00', 'Q 2,086.56', 'Q 51,313.44']] },
     2026: { dev: 'Q 511,100.00', liq: 'Q 482,287.61', igss: 'Q 21,850.92', filas: [['Q 57,600.00', 'Q 2,434.32', 'Q 55,165.68'], ['Q 52,400.00', 'Q 2,202.48', 'Q 50,197.52'], ['Q 53,700.00', 'Q 3,460.44', 'Q 50,239.56'], ['Q 159,000.00', 'Q 11,406.24', 'Q 147,593.76'], ['Q 49,800.00', 'Q 2,086.56', 'Q 47,713.44']] }
@@ -16,9 +16,9 @@ Guia.registrar('libro', ({ btn, cif, cifs, d, cajita, hoja, campo, botones, ojo,
       <div class="gv-tabla" data-g="lista">${fl(['', '<b>Persona</b>', '<b>Días</b>', '<b>Devengado</b>', '<b>Descuentos</b>', '<b>Líquido</b>'], COL)}${filas.join('')}</div>`;
   };
   const HC = '1fr 0.5fr 1fr 1fr 1fr 1fr 0.8fr 1fr';
-  const hojaLibro = hoja('Libro de salarios 2025 · Ana Lucía Pérez Gómez · folio 1', `<div class="gv-libro">
+  const hojaLibro = hoja('Libro de salarios 2025 · Trabajadora Ejemplo 1 · folio 1', `<div class="gv-libro">
     <div class="gv-barra-t"><span><b>Panificadora La Espiga, S. A.</b><br><small>NIT 4821937-1 · Patronal IGSS 284519</small></span><span><b>Libro de salarios 2025</b><br><small>Artículo 102 del Código de Trabajo · Autorización 0418-2025 · Folio 1</small></span></div>
-    <div class="gv-cifs" data-g="datos">${campo('Trabajador', 'Ana Lucía Pérez Gómez')}${campo('DPI', '2547 81236 0101')}${campo('Afiliación IGSS', '198765432')}${campo('Ocupación', 'Panadera')}${campo('Jornada', 'Diurna')}${campo('Ingreso', '03/02/2019')}${campo('Salario mensual', 'Q 4,200.00')}</div>
+    <div class="gv-cifs" data-g="datos">${campo('Trabajador', 'Trabajadora Ejemplo 1')}${campo('DPI', '2547 81236 0101')}${campo('Afiliación IGSS', '198765432')}${campo('Ocupación', 'Panadera')}${campo('Jornada', 'Diurna')}${campo('Ingreso', '03/02/2019')}${campo('Salario mensual', 'Q 4,200.00')}</div>
     <div class="gv-tabla" data-g="tabla">${fl(['<b>Mes</b>', '<b>Días</b>', '<b>Salario ordinario</b>', '<b>Bonificación incentivo</b>', '<b>Aguinaldo y Bono 14</b>', '<b>Total devengado</b>', '<b>IGSS</b>', '<b>Líquido</b>'], HC)}
       ${fl(['enero', '31', d('4,200.00'), d('250.00'), '', d('4,450.00'), d('202.86'), d('4,247.14')], HC)}
       ${fl(['febrero', '28', d('4,200.00'), d('250.00'), '', d('4,450.00'), d('202.86'), d('4,247.14')], HC)}

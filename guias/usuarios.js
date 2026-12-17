@@ -1,29 +1,29 @@
 Guia.registrar('usuarios', ({ btn, chip, fila, tabla, d, hoja, campo, botones, ok, ojo, suave }) => {
   const US = [
-    ['Lucía Herrera', ' <small>(tú)</small>', 'gerencia@laespiga.demo', 'Administrador', '', 'Activo'],
-    ['Marco Pineda', '', 'rrhh@laespiga.demo', 'Encargado de RRHH', '', 'Activo'],
-    ['Rosa Cifuentes', '', 'produccion@laespiga.demo', 'Jefe de área', 'Producción', 'Activo']
+    ['Administrador Ejemplo', ' <small>(tú)</small>', 'gerencia@laespiga.demo', 'Administrador', '', 'Activo'],
+    ['RRHH Ejemplo', '', 'rrhh@laespiga.demo', 'Encargado de RRHH', '', 'Activo'],
+    ['Jefe Ejemplo', '', 'produccion@laespiga.demo', 'Jefe de área', 'Producción', 'Activo']
   ];
-  const NUEVO = ['Wendy Ajanel', '', 'planilla@laespiga.demo', 'Encargado de RRHH', '', 'Invitado'];
+  const NUEVO = ['Usuario Ejemplo', '', 'planilla@laespiga.demo', 'Encargado de RRHH', '', 'Invitado'];
   const lista = nueva => {
     const filas = US.concat(nueva ? [NUEVO] : []).sort((a, b) => a[0].localeCompare(b[0], 'es'));
     return `${tabla(['Persona', 'Rol', 'Estado', d('')], filas.map(([n, tu, c, r, a, e]) => fila([
       `<b>${n}${tu}</b><br><small>${c}</small>`,
       `${chip(r, '', r === 'Jefe de área' ? 'rolJefe' : '')}${a ? `<br><small>${a}</small>` : ''}`,
       chip(e, e === 'Invitado' ? 'ambar' : 'verde', e === 'Invitado' ? 'invitado' : ''),
-      d(`${btn('✎', n === 'Rosa Cifuentes' ? 'lapiz' : '')} ${btn('Quitar', n === 'Rosa Cifuentes' ? 'quitar' : '')}`)
-    ], n === 'Wendy Ajanel' ? 'filaNueva' : '')), 'lista')}
+      d(`${btn('✎', n === 'Jefe Ejemplo' ? 'lapiz' : '')} ${btn('Quitar', n === 'Jefe Ejemplo' ? 'quitar' : '')}`)
+    ], n === 'Usuario Ejemplo' ? 'filaNueva' : '')), 'lista')}
     ${ojo('<b>Qué ve cada rol.</b> Administrador: todo, usuarios y el acceso de la firma. Encargado de RRHH: empleados, documentos y catálogos. Jefe de área: solo su gente, sin salarios ni documentos. Firma Monterroso: entra mientras el acceso de la firma esté abierto.', 'nota')}`;
   };
   const arriba = extra => `${botones([btn('Invitar', 'invitar', true)])}${extra || ''}`;
   const base = { et: 'Panificadora La Espiga, S. A.', h3: 'Usuarios' };
   const est = () => Object.assign({ arriba: arriba(), area: lista(false) }, base);
   const hojaInvitar = () => hoja('Invitar a La Espiga', `<p class="gv-suave">Le sale un código de invitación para entregárselo. Con él crea su contraseña.</p>
-    <div class="gv-cifs" style="grid-template-columns:repeat(2,1fr)" data-g="camposInv">${campo('Nombre', 'Wendy Ajanel')}${campo('Correo', 'planilla@laespiga.demo')}${campo('Rol', 'Encargado de RRHH', 'rolInv')}${campo('Área del jefe', '—')}</div>${suave('«Área del jefe» solo se llena para el rol Jefe de área.')}`, botones([btn('Cancelar'), btn('Invitar', 'enviar', true)]));
-  const hojaCodigo = () => hoja('Código de invitación', `<p class="gv-suave">Para Wendy Ajanel. Entrégueselo: no se vuelve a mostrar.</p>
+    <div class="gv-cifs" style="grid-template-columns:repeat(2,1fr)" data-g="camposInv">${campo('Nombre', 'Usuario Ejemplo')}${campo('Correo', 'planilla@laespiga.demo')}${campo('Rol', 'Encargado de RRHH', 'rolInv')}${campo('Área del jefe', '—')}</div>${suave('«Área del jefe» solo se llena para el rol Jefe de área.')}`, botones([btn('Cancelar'), btn('Invitar', 'enviar', true)]));
+  const hojaCodigo = () => hoja('Código de invitación', `<p class="gv-suave">Para Usuario Ejemplo. Entrégueselo: no se vuelve a mostrar.</p>
     <div data-g="codigo" style="text-align:center;padding:14px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px"><b style="font-size:24px;letter-spacing:.12em">7K4P-29QD</b><br><small class="gv-suave">Para planilla@laespiga.demo · vence en 14 días</small></div>
     ${suave('Entra con «Tengo un código de invitación» y crea su contraseña. Si se pierde, se invita otra vez y el código anterior deja de servir.')}`, botones([btn('Cerrar', 'cerrarCod'), btn('WhatsApp', 'whats'), btn('Copiar', 'copiar', true)]));
-  const hojaRol = () => hoja('Rol de Rosa Cifuentes', `<div class="gv-cifs" style="grid-template-columns:repeat(2,1fr)">${campo('Rol', 'Jefe de área')}${campo('Área del jefe', 'Producción', 'areaJefe')}</div>${suave('Solo para jefe de área.')}`, botones([btn('Cancelar'), btn('Guardar', 'guardarRol', true)]));
+  const hojaRol = () => hoja('Rol de Jefe Ejemplo', `<div class="gv-cifs" style="grid-template-columns:repeat(2,1fr)">${campo('Rol', 'Jefe de área')}${campo('Área del jefe', 'Producción', 'areaJefe')}</div>${suave('Solo para jefe de área.')}`, botones([btn('Cancelar'), btn('Guardar', 'guardarRol', true)]));
   return {
     titulo: 'Cómo se trabaja Usuarios', pantalla: { titulo: 'Usuarios', menu: 7 },
     para: 'Quién entra a esta empresa y qué puede hacer: se invita con el correo, se cambia el rol con el lápiz y se quita el acceso sin borrar a la persona.',
@@ -39,7 +39,7 @@ Guia.registrar('usuarios', ({ btn, chip, fila, tabla, d, hoja, campo, botones, o
         { t: '«Invitar» guarda y muestra su código de invitación.', en: 'enviar', clic: true, luego: { hoja: hojaCodigo() } },
         { t: 'El código vence en 14 días y no se vuelve a mostrar: entrégueselo por WhatsApp o cópielo.', en: 'codigo', ms: 4800 },
         { t: '«Copiar» copia las instrucciones con el código, listas para mandar.', en: 'copiar' },
-        { t: 'Al cerrar, la persona sale como «Invitado» hasta que crea su contraseña.', en: 'cerrarCod', clic: true, luego: { hoja: null, arriba: arriba(ok('Wendy Ajanel quedó invitado como Encargado de RRHH.')), area: lista(true) } }
+        { t: 'Al cerrar, la persona sale como «Invitado» hasta que crea su contraseña.', en: 'cerrarCod', clic: true, luego: { hoja: null, arriba: arriba(ok('Usuario Ejemplo quedó invitado como Encargado de RRHH.')), area: lista(true) } }
       ] },
       { k: 'rol', t: '3 · Cambiar rol o quitar', e0: est(), tomas: [
         { t: 'El lápiz cambia el rol de la persona.', en: 'lapiz', clic: true, luego: { hoja: hojaRol() } },

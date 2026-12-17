@@ -3,47 +3,47 @@ Guia.registrar('vacaciones', ({ svg, IC, btn, chip, chips, fila, tabla, d, hoja,
   const cabeza = (tab, pend) => `${pestanas([[`Solicitudes${pend ? ' · ' + pend : ''}`, 'tSol'], ['Saldos de vacaciones', 'tSal']], tab, 'tabs')}
     ${barra(suave('Vacaciones, permisos, suspensiones del IGSS y faltas. Lo aprobado se pinta solo en el calendario de la planilla.'), btn('Anotar', 'anotar', true), 'cabeza')}`;
   const SOL = {
-    maria: ['María José García Velásquez', 'Vacaciones · 21 dic al 2 ene 2027 · 10 días · Fin de año con la familia'],
-    carlos: ['Carlos Enrique Orellana Batz', 'Permiso sin goce · 18 dic · 1 día · Trámite del DPI'],
-    edwin: ['Edwin Alberto Son Quiché', 'Falta injustificada · 18 nov · 1 día · No se presentó ni avisó', 'Aprobada por Marco Pineda'],
-    ana: ['Ana Lucía Morales Pérez', 'Vacaciones · 13 jul al 24 jul · 10 días · Vacaciones de medio año', 'Aprobada por Lucía Herrera']
+    personaSiete: ['Trabajadora Ejemplo 4', 'Vacaciones · 21 dic al 2 ene 2027 · 10 días · Fin de año con la familia'],
+    personaSeis: ['Trabajador Ejemplo 2', 'Permiso sin goce · 18 dic · 1 día · Trámite del DPI'],
+    personaCinco: ['Trabajador Ejemplo 3', 'Falta injustificada · 18 nov · 1 día · No se presentó ni avisó', 'Aprobada por RRHH Ejemplo'],
+    gerente: ['Trabajadora Ejemplo 1', 'Vacaciones · 13 jul al 24 jul · 10 días · Vacaciones de medio año', 'Aprobada por Administrador Ejemplo']
   };
   const filaSol = (k, est, g) => {
     const [n, t, por] = SOL[k], vac = /^Vacaciones/.test(t);
     const pend = est === 'pendiente';
-    const acc = pend ? [btn('Aprobar', k === 'maria' ? 'aprobar' : ''), btn('Rechazar', k === 'carlos' ? 'rechazar' : '')] : [];
-    if (vac) acc.push(icono('archivo', k === 'maria' ? 'doc' : ''));
-    if (!pend) acc.push(icono('otra', k === 'edwin' ? 'anular' : ''));
+    const acc = pend ? [btn('Aprobar', k === 'personaSiete' ? 'aprobar' : ''), btn('Rechazar', k === 'personaSeis' ? 'rechazar' : '')] : [];
+    if (vac) acc.push(icono('archivo', k === 'personaSiete' ? 'doc' : ''));
+    if (!pend) acc.push(icono('otra', k === 'personaCinco' ? 'anular' : ''));
     if (pend) acc.push(btn('Quitar'));
-    return fila([`<b>${n}</b><br><small>${t}</small>${!pend ? `<br><small>${por || 'Aprobada por Marco Pineda'}</small>` : ''}`, pend ? chip('Pendiente', 'ambar') : chip('Aprobada', 'verde'), `<span style="display:inline-flex;gap:6px">${acc.join('')}</span>`], g);
+    return fila([`<b>${n}</b><br><small>${t}</small>${!pend ? `<br><small>${por || 'Aprobada por RRHH Ejemplo'}</small>` : ''}`, pend ? chip('Pendiente', 'ambar') : chip('Aprobada', 'verde'), `<span style="display:inline-flex;gap:6px">${acc.join('')}</span>`], g);
   };
   const solicitudes = (vista, estado) => {
     const pend = estado === 'pend' ? 2 : 1;
-    const filas = vista === 'aprobadas' ? [filaSol('edwin', 'aprobada', 'filaEdwin'), filaSol('ana', 'aprobada')]
-      : estado === 'aprob' ? [filaSol('carlos', 'pendiente', 'filaCarlos'), filaSol('maria', 'aprobada', 'filaMaria'), filaSol('edwin', 'aprobada', 'filaEdwin')]
-      : estado === 'antes' ? [filaSol('carlos', 'pendiente', 'filaCarlos')]
-      : [filaSol('maria', 'pendiente', 'filaMaria'), filaSol('carlos', 'pendiente', 'filaCarlos')];
+    const filas = vista === 'aprobadas' ? [filaSol('personaCinco', 'aprobada', 'filaPersonaCinco'), filaSol('gerente', 'aprobada')]
+      : estado === 'aprob' ? [filaSol('personaSeis', 'pendiente', 'filaPersonaSeis'), filaSol('personaSiete', 'aprobada', 'filaPersonaSiete'), filaSol('personaCinco', 'aprobada', 'filaPersonaCinco')]
+      : estado === 'antes' ? [filaSol('personaSeis', 'pendiente', 'filaPersonaSeis')]
+      : [filaSol('personaSiete', 'pendiente', 'filaPersonaSiete'), filaSol('personaSeis', 'pendiente', 'filaPersonaSeis')];
     return `${cabeza(0, pend)}${chips([chip(`Pendientes · ${pend}`, vista === 'pendientes' ? 'on' : '', 'cPend'), chip('Aprobadas', vista === 'aprobadas' ? 'on' : '', 'cAprob'), chip('Todas', vista === 'todas' ? 'on' : '')], 'vistas')}
       ${tabla(['Persona y solicitud', 'Estado', ''], filas, 'lista')}`;
   };
   const SALDOS = [
-    ['Ana Lucía Morales Pérez', '10 años · próximo 01/02/2027', '15 días', '10 días', '—', '12.86 días', '5 días'],
-    ['Byron Estuardo Chávez Ajú', '3 años · próximo 01/03/2027 · sin arranque', '15 días', '15 días', '—', '11.71 días', '0 días'],
-    ['José Manuel Xicará Tum', '14 años · próximo 18/06/2027 · sin arranque', '15 días', '5 días', '—', '7.23 días', '10 días'],
-    ['María José García Velásquez', '6 años · próximo 14/09/2027', '15 días', '15 días', '—', '3.62 días', '0 días']
+    ['Trabajadora Ejemplo 1', '10 años · próximo 01/02/2027', '15 días', '10 días', '—', '12.86 días', '5 días'],
+    ['Trabajador Ejemplo 1', '3 años · próximo 01/03/2027 · sin arranque', '15 días', '15 días', '—', '11.71 días', '0 días'],
+    ['Trabajador Ejemplo 4', '14 años · próximo 18/06/2027 · sin arranque', '15 días', '5 días', '—', '7.23 días', '10 días'],
+    ['Trabajadora Ejemplo 4', '6 años · próximo 14/09/2027', '15 días', '15 días', '—', '3.62 días', '0 días']
   ];
   const saldos = arranque => `${cabeza(1, 2)}${ojo('15 días hábiles por cada año cumplido (Art. 130). Los días hábiles salen del horario de cada persona, sin su día de descanso ni los asuetos. Sin «saldo de arranque» se cuenta solo el último año cumplido.', 'nota')}
     ${tabla(['Persona', 'Ganados', 'Tomados', 'Pedidos', 'Año en curso', 'Saldo', ''], SALDOS.map((r, i) => {
-      const jose = i === 2, x = jose && arranque ? [r[0], '14 años · próximo 18/06/2027', '25 días', '5 días', '—', '7.23 días', '20 días'] : r;
-      return fila([`<b>${x[0]}</b><br><small>${x[1]}</small>`, d(x[2]), d(x[3]), d(x[4]), d(x[5]), d(`<b>${x[6]}</b>`), icono('lapiz', jose ? 'arranque' : '')], jose ? 'filaJose' : '');
+      const personaCatorce = i === 2, x = personaCatorce && arranque ? [r[0], '14 años · próximo 18/06/2027', '25 días', '5 días', '—', '7.23 días', '20 días'] : r;
+      return fila([`<b>${x[0]}</b><br><small>${x[1]}</small>`, d(x[2]), d(x[3]), d(x[4]), d(x[5]), d(`<b>${x[6]}</b>`), icono('lapiz', personaCatorce ? 'arranque' : '')], personaCatorce ? 'filaPersonaCatorce' : '');
     }), 'saldos')}`;
   const hojaAnotar = hoja('Anotar', `${suave('Vacaciones, permiso, suspensión o falta. Queda pendiente hasta que la aprueben.')}
-    <div class="gv-cifs" style="grid-template-columns:repeat(2,1fr)">${campo('Persona', 'María José García Velásquez', 'persona')}${campo('Tipo', 'Vacaciones', 'tipo')}${campo('Desde', '21/12/2026')}${campo('Hasta', '02/01/2027')}</div>
+    <div class="gv-cifs" style="grid-template-columns:repeat(2,1fr)">${campo('Persona', 'Trabajadora Ejemplo 4', 'persona')}${campo('Tipo', 'Vacaciones', 'tipo')}${campo('Desde', '21/12/2026')}${campo('Hasta', '02/01/2027')}</div>
     ${campo('Motivo o detalle', 'Fin de año con la familia')}
     <div class="gv-sinmov" data-g="resumen"><span><b>10 días</b> hábiles según su horario · se pinta «V» en el calendario de la planilla al aprobar</span><span>Saldo de vacaciones: 10 días</span></div>`, botones([btn('Cancelar'), btn('Anotar', 'anotarSi', true)]));
   const hojaConfirmar = hoja('Aprobar', `<p>¿La apruebas de una vez? Se pinta en el calendario de la planilla.</p>`, botones([btn('Cancelar', 'noAprobar'), btn('Aprobar', '', true)]));
-  const hojaAprobar = hoja('Aprobar', `<p>Se aprueba vacaciones de María José García Velásquez (21 dic al 2 ene 2027). Se pinta «V» en el calendario de la planilla; si el mes ya está cerrado, no se toca.</p>`, botones([btn('Cancelar'), btn('Aprobar', 'aprobarSi', true)]));
-  const hojaArranque = hoja('Saldo de arranque', `${suave('José Manuel Xicará Tum · entró el 18/06/2012. Los días de vacaciones que tenía pendientes en una fecha (por ejemplo su último aniversario). Desde ahí el sistema suma 15 por año y resta lo tomado.')}
+  const hojaAprobar = hoja('Aprobar', `<p>Se aprueba vacaciones de Trabajadora Ejemplo 4 (21 dic al 2 ene 2027). Se pinta «V» en el calendario de la planilla; si el mes ya está cerrado, no se toca.</p>`, botones([btn('Cancelar'), btn('Aprobar', 'aprobarSi', true)]));
+  const hojaArranque = hoja('Saldo de arranque', `${suave('Trabajador Ejemplo 4 · entró el 18/06/2012. Los días de vacaciones que tenía pendientes en una fecha (por ejemplo su último aniversario). Desde ahí el sistema suma 15 por año y resta lo tomado.')}
     <div class="gv-cifs" style="grid-template-columns:repeat(2,1fr)" data-g="arrCampos">${campo('Fecha', '18/06/2026')}${campo('Días pendientes a esa fecha', '25')}</div>`, botones([btn('Cancelar'), btn('Guardar', 'guardarArr', true)]));
   return {
     titulo: 'Cómo se trabajan Vacaciones y permisos', pantalla: { titulo: 'Vacaciones y permisos', menu: 8 },
@@ -53,7 +53,7 @@ Guia.registrar('vacaciones', ({ svg, IC, btn, chip, chips, fila, tabla, d, hoja,
         { t: 'Arriba, «Solicitudes» con el número de pendientes y «Saldos de vacaciones».', en: 'tabs', ms: 4200 },
         { t: 'Cada solicitud con la persona, el tipo, las fechas, los días y el motivo. Lo pendiente sale primero.', en: 'lista', ms: 4800 },
         { t: '«Pendientes», «Aprobadas» y «Todas» filtran la lista.', en: 'cAprob', clic: true, luego: { area: solicitudes('aprobadas', 'pend') } },
-        { t: 'Lo resuelto dice quién lo aprobó o lo rechazó, y el motivo.', en: 'filaEdwin', ms: 4000 }
+        { t: 'Lo resuelto dice quién lo aprobó o lo rechazó, y el motivo.', en: 'filaPersonaCinco', ms: 4000 }
       ] },
       { k: 'anotar', t: '2 · Anotar', e0: { h3: 'Vacaciones y permisos', area: solicitudes('pendientes', 'antes') }, tomas: [
         { t: '«Anotar» registra vacaciones, un permiso, una suspensión del IGSS o una falta.', en: 'anotar', clic: true, luego: { hoja: hojaAnotar, hojaAncha: true }, ms: 4400 },

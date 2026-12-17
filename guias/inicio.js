@@ -13,28 +13,28 @@ Guia.registrar('inicio', ({ btn, chip, cif, cifs, fila, tabla, d, hoja, campo, b
     fila(['<b>1</b> · Liquidación sin aprobar', d('Abrir ›')])
   ]), 'cola');
   const perfiles = bloque('Perfiles por completar', tabla(['Persona', d('Perfil')], [
-    fila([persona('Kevin Josué López Sicán', 'NIT · Afiliación al IGSS · Código de ocupación (IGSS) y 1 más'), d(chip('64%', 'ambar'))], 'perfil1'),
-    fila([persona('Gloria Esperanza Tuyuc Mendoza', 'NIT · Afiliación al IGSS · Código de ocupación (IGSS)'), d(chip('88%', 'ambar'))]),
-    fila([persona('Andrea Paola Hernández Gómez', 'Documento: Contrato de trabajo'), d(chip('96%', 'verde'))])
+    fila([persona('Trabajador Ejemplo 5', 'NIT · Afiliación al IGSS · Código de ocupación (IGSS) y 1 más'), d(chip('64%', 'ambar'))], 'perfil1'),
+    fila([persona('Trabajadora Ejemplo 3', 'NIT · Afiliación al IGSS · Código de ocupación (IGSS)'), d(chip('88%', 'ambar'))]),
+    fila([persona('Trabajadora Ejemplo 2', 'Documento: Contrato de trabajo'), d(chip('96%', 'verde'))])
   ]), 'perfiles');
   const vence = bloque('Por vencer', tabla(['Persona', d('Cuándo')], [
-    fila([persona('Edwin Alberto Son Quiché', 'Antecedentes penales · 01/12/2026'), d(chip('Venció hace 9 días', 'rojo'))], 'vence1'),
-    fila([persona('María José García Velásquez', 'Tarjeta de salud · 20/12/2026'), d(chip('En 10 días', 'ambar'))]),
-    fila([persona('Kevin Josué López Sicán', 'Fin del contrato · 02/02/2027'), d(chip('En 54 días'))])
+    fila([persona('Trabajador Ejemplo 3', 'Antecedentes penales · 01/12/2026'), d(chip('Venció hace 9 días', 'rojo'))], 'vence1'),
+    fila([persona('Trabajadora Ejemplo 4', 'Tarjeta de salud · 20/12/2026'), d(chip('En 10 días', 'ambar'))]),
+    fila([persona('Trabajador Ejemplo 5', 'Fin del contrato · 02/02/2027'), d(chip('En 54 días'))])
   ]), 'vence');
   const fechas = hecho => bloque('Cumpleaños y aniversarios', `${suave('De la semana pasada a los próximos 30 días.')}${tabla(['Persona', 'Cuándo', d('')], [
-    fila([persona('Kevin Josué López Sicán', 'Cumpleaños · 12/12/2026'), chip('En 2 días', 'ambar'), d(btn(hecho ? 'Felicitado' : 'Felicitar', 'felicitar'))], 'fecha1'),
-    fila([persona('Andrea Paola Hernández Gómez', 'Cumpleaños · 28/12/2026'), chip('En 18 días', 'ambar'), d(btn('Felicitar'))]),
-    fila([persona('Edwin Alberto Son Quiché', '4 años en la empresa · 07/12/2026'), chip('Hace 3 días'), d(btn('Felicitado'))])
+    fila([persona('Trabajador Ejemplo 5', 'Cumpleaños · 12/12/2026'), chip('En 2 días', 'ambar'), d(btn(hecho ? 'Felicitado' : 'Felicitar', 'felicitar'))], 'fecha1'),
+    fila([persona('Trabajadora Ejemplo 2', 'Cumpleaños · 28/12/2026'), chip('En 18 días', 'ambar'), d(btn('Felicitar'))]),
+    fila([persona('Trabajador Ejemplo 3', '4 años en la empresa · 07/12/2026'), chip('Hace 3 días'), d(btn('Felicitado'))])
   ])}`, 'fechas');
   const op = (t, s, hecho, g) => `<div class="gv-cif"${dg(g)}><b style="font-size:13px">${t}</b>${hecho ? ` ${chip('Hecho', 'verde')}` : ''}<small>${s}</small></div>`;
-  const hojaFelicitar = hecho => hoja('Felicitar a Kevin', `<p class="gv-suave">Cumpleaños · 12/12/2026 · en 2 días</p>
-    ${campo('Mensaje', '¡Feliz cumpleaños, Kevin! De parte de todos en La Espiga, le deseamos un día muy bonito junto a los suyos. Gracias por ser parte del equipo.', 'mensaje')}
+  const hojaFelicitar = hecho => hoja('Felicitar a Trabajador', `<p class="gv-suave">Cumpleaños · 12/12/2026 · en 2 días</p>
+    ${campo('Mensaje', '¡Feliz cumpleaños, Trabajador! De parte de todos en La Espiga, le deseamos un día muy bonito junto a los suyos. Gracias por ser parte del equipo.', 'mensaje')}
     ${suave('Puede cambiarlo antes de mandarlo. Nada se manda solo.')}
     <div class="gv-cifs" style="grid-template-columns:repeat(2,1fr)" data-g="canales">${op('WhatsApp', 'Abre WhatsApp con 5512 3478 y el mensaje listo', hecho, 'oWhats')}${op('Correo', 'No tiene correo en su ficha')}${op('Aviso en su portal', 'Le sale desde el 12/12/2026, por una semana')}${op('Tarjeta para imprimir', 'Con la marca de la empresa, para imprimir o guardar en PDF')}</div>`, botones([btn('Cerrar', 'cerrar')]));
   const hojaNuevo = () => hoja('Nuevo empleado', `<p class="gv-suave">Lo básico para empezar. Lo demás se completa en su ficha.</p>
-    <div class="gv-cifs" style="grid-template-columns:repeat(3,1fr)" data-g="camposNuevo">${campo('Primer nombre', 'Wendy')}${campo('Otros nombres', 'Carolina')}${campo('Primer apellido', 'Ajanel')}${campo('Segundo apellido', 'Sic')}${campo('DPI', '2987 45612 0108', 'dpi')}${campo('Fecha de ingreso', '10/12/2026')}${campo('Departamento', 'Ventas')}${campo('Puesto', 'Vendedora de mostrador')}${campo('Tipo de contrato', 'Por tiempo indefinido')}${campo('Salario mensual', 'Q 4,100.00')}</div>`, botones([btn('Cancelar'), btn('Guardar y abrir la ficha', 'guardarNuevo', true)]));
-  const e0 = { et: 'Jueves, 10 de diciembre de 2026', h3: 'Buenos días, Marco', area: resumen() };
+    <div class="gv-cifs" style="grid-template-columns:repeat(3,1fr)" data-g="camposNuevo">${campo('Primer nombre', 'Trabajadora')}${campo('Otros nombres', '—')}${campo('Primer apellido', 'Ejemplo')}${campo('Segundo apellido', '7')}${campo('DPI', '2987 45612 0108', 'dpi')}${campo('Fecha de ingreso', '10/12/2026')}${campo('Departamento', 'Ventas')}${campo('Puesto', 'Vendedora de mostrador')}${campo('Tipo de contrato', 'Por tiempo indefinido')}${campo('Salario mensual', 'Q 4,100.00')}</div>`, botones([btn('Cancelar'), btn('Guardar y abrir la ficha', 'guardarNuevo', true)]));
+  const e0 = { et: 'Jueves, 10 de diciembre de 2026', h3: 'Buenos días, RRHH', area: resumen() };
   return {
     titulo: 'Cómo se trabaja Inicio', pantalla: { titulo: 'Inicio', menu: 0 },
     para: 'Lo primero que se ve al entrar a una empresa: cuántas personas hay, qué espera respuesta, qué vence pronto y a quién felicitar.',
@@ -62,7 +62,7 @@ Guia.registrar('inicio', ({ btn, chip, cif, cifs, fila, tabla, d, hoja, campo, b
         { t: '«Ver empleados» abre la lista completa del expediente.', en: 'ver' },
         { t: '«Nuevo empleado» pide solo lo básico para empezar.', en: 'nuevo', clic: true, luego: { hoja: hojaNuevo(), hojaAncha: true } },
         { t: 'Si el DPI es de alguien que ya trabajó aquí, pregunta si se registra su reingreso en su misma ficha, con su historia y su código.', en: 'dpi', ms: 5200 },
-        { t: '«Guardar y abrir la ficha» le da su código y abre su ficha para completar lo demás.', en: 'guardarNuevo', clic: true, luego: { hoja: null, arriba: ok('Wendy Carolina Ajanel Sic quedó en el expediente como EMP-013.') } }
+        { t: '«Guardar y abrir la ficha» le da su código y abre su ficha para completar lo demás.', en: 'guardarNuevo', clic: true, luego: { hoja: null, arriba: ok('Trabajadora Ejemplo 7 quedó en el expediente como EMP-013.') } }
       ] }
     ],
     pasos: [

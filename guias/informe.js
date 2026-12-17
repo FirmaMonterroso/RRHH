@@ -2,11 +2,11 @@ Guia.registrar('informe', ({ svg, IC, btn, cif, cifs, d, hoja, campo, botones, o
   const fl = (cols, t, g) => `<div class="gv-fila" style="grid-template-columns:${t}"${g ? ` data-g="${g}"` : ''}>${cols.map(c => `<span>${c}</span>`).join('')}</div>`;
   const COL = '2.2fr 1fr 1fr 1fr 1fr 1fr';
   const GENTE = [
-    ['Ana Lucía Pérez Gómez', 'Q 48,300.00', 'Q 4,200.00', 'Q 2,100.00'],
-    ['Carlos Méndez Ruiz', 'Q 45,600.00', 'Q 3,800.00', 'Q 0.00'],
-    ['José Ixcot Tum', 'Q 46,800.00', 'Q 3,900.00', 'Q 0.00'],
-    ['Lucía Herrera Sandoval', 'Q 144,000.00', 'Q 12,000.00', 'Q 0.00'],
-    ['María Fernanda López Cux', 'Q 43,200.00', 'Q 3,600.00', 'Q 0.00']
+    ['Trabajadora Ejemplo 1', 'Q 48,300.00', 'Q 4,200.00', 'Q 2,100.00'],
+    ['Trabajador Ejemplo 2', 'Q 45,600.00', 'Q 3,800.00', 'Q 0.00'],
+    ['Trabajador Ejemplo 3', 'Q 46,800.00', 'Q 3,900.00', 'Q 0.00'],
+    ['Trabajadora Ejemplo 4', 'Q 144,000.00', 'Q 12,000.00', 'Q 0.00'],
+    ['Trabajadora Ejemplo 5', 'Q 43,200.00', 'Q 3,600.00', 'Q 0.00']
   ];
   const vista = (y, op) => {
     const o = op || {}, curso = y === 2026, faltan = o.faltan == null ? 2 : o.faltan;
@@ -15,8 +15,8 @@ Guia.registrar('informe', ({ svg, IC, btn, cif, cifs, d, hoja, campo, botones, o
       ? [['Pueblo', '2 personas'], ['Ocupación', '1 persona']]
       : [['Pueblo', '1 persona']];
     const quien = faltan === 2
-      ? [['Carlos Méndez Ruiz: pueblo, ocupación.', 'llenar'], ['Rosa Tzul Chán: pueblo.', '']]
-      : [['Rosa Tzul Chán: pueblo.', 'llenar']];
+      ? [['Trabajador Ejemplo 2: pueblo, ocupación.', 'llenar'], ['Trabajadora Ejemplo 7: pueblo.', '']]
+      : [['Trabajadora Ejemplo 7: pueblo.', 'llenar']];
     const al = s => `<div class="gv-aviso">${svg(IC.alerta)} <span>${s}</span></div>`;
     const caja = faltan ? `<div data-g="faltan" style="margin-bottom:8px">${suave(`<b>${faltan === 2 ? 'A 2 personas les faltan datos' : 'A una persona le faltan datos'}</b> · el Excel sale igual, con esas celdas vacías`)}<div style="display:flex;gap:8px">${lista.map(([a, b]) => al(`<b>${a}</b>: ${b}`)).join('')}</div>
       <div class="gv-barra-t" data-g="verquien"><span>${o.abierto ? '▾' : '▸'} Ver quién y llenar</span></div>${o.abierto ? quien.map(([t, g]) => `<div class="gv-aviso">${svg(IC.alerta)} <span>${t}</span>${btn('Llenar', g)}</div>`).join('') : ''}</div>` : '';
@@ -27,10 +27,10 @@ Guia.registrar('informe', ({ svg, IC, btn, cif, cifs, d, hoja, campo, botones, o
       <div class="gv-tabla" data-g="lista">${fl(['<b>Persona</b>', '<b>Salario anual</b>', '<b>Aguinaldo</b>', '<b>Bono 14</b>', '<b>Vacaciones</b>', '<b>Otros</b>'], COL)}${filas.join('')}</div>`;
   };
   const dos = (c, g) => `<div class="gv-cifs" style="grid-template-columns:repeat(2,1fr)"${g ? ` data-g="${g}"` : ''}>${c.join('')}</div>`;
-  const hojaLlenar = hoja('Editar · Carlos Méndez Ruiz', `${suave('Datos para el MINTRAB. Cada cambio queda en su historia.')}
+  const hojaLlenar = hoja('Editar · Trabajador Ejemplo 2', `${suave('Datos para el MINTRAB. Cada cambio queda en su historia.')}
     ${dos([campo('Pueblo de pertenencia', 'Ladino'), campo('Comunidad lingüística', 'No aplica'), campo('Nivel académico (MINTRAB)', 'Diversificado completo'), campo('Ocupación (código MINTRAB)', '8322'), campo('Municipio de nacimiento (código MINTRAB)', '901'), campo('Cantidad de hijos', '2')], 'mintrab')}`,
     botones([btn('Cancelar'), btn('Guardar', 'guardar', true)]));
-  const hojaMontos = hoja('Ana Lucía Pérez Gómez', `${suave('Informe del Empleador 2025. Los montos de abajo salen de las planillas y liquidaciones; cámbialos solo si hace falta. Vacío = lo calculado.')}
+  const hojaMontos = hoja('Trabajadora Ejemplo 1', `${suave('Informe del Empleador 2025. Los montos de abajo salen de las planillas y liquidaciones; cámbialos solo si hace falta. Vacío = lo calculado.')}
     ${cifs([cif('Días laborados', '365'), cif('Salario anual', 'Q 48,300.00'), cif('Valor de la hora extra', 'Q 26.25'), cif('Aguinaldo', 'Q 4,200.00')], 'resumen')}
     ${dos([campo('Retribución por comisiones', 'Calculado: Q 0.00'), campo('Viáticos', 'Q 300.00'), campo('Bonificaciones adicionales', 'Calculado: Q 0.00'), campo('Retribución por vacaciones', 'Calculado: Q 2,100.00')], 'montos')}`,
     botones([btn('Cancelar'), btn('Guardar', 'guardar2', true)]));

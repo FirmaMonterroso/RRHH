@@ -5,13 +5,13 @@ Guia.registrar('novedades', ({ svg, btn, chip, chips, cif, cifs, d, cajita, hoja
   const lista = (vista, saldo) => {
     const v = vista || 'mes', s = saldo || 'Q 600.00';
     const N = [
-      ['Rosa Tzul Chán', 'Bono por ventas · Solo noviembre 2026', chip('Bono o premio', 'verde'), '+ Q 500.00<br><small>cotiza IGSS</small>', false, 'n1'],
-      ['José Ixcot Tum', `Préstamo para útiles · 6 cuotas de Q 300.00: ago 2026 a ene 2027 · cuota 4 de 6 · saldo ${s} de Q 1,800.00`, chip('Préstamo en cuotas', 'ambar'), '− Q 300.00', true, 'n2'],
-      ['María Fernanda López Cux', 'Anticipo de salario · Solo noviembre 2026', chip('Anticipo de salario'), '− Q 500.00', false, ''],
-      ['Lucía Herrera Sandoval', 'Retención de ISR (proyección) · Solo noviembre 2026', chip('Retención de ISR', 'ambar'), '− Q 370.92', false, ''],
-      ['Mario López Ajú', 'Retención de ISR (proyección) · Solo noviembre 2026', chip('Retención de ISR', 'ambar'), '− Q 109.22', false, '']
+      ['Trabajadora Ejemplo 7', 'Bono por ventas · Solo noviembre 2026', chip('Bono o premio', 'verde'), '+ Q 500.00<br><small>cotiza IGSS</small>', false, 'n1'],
+      ['Trabajador Ejemplo 3', `Préstamo para útiles · 6 cuotas de Q 300.00: ago 2026 a ene 2027 · cuota 4 de 6 · saldo ${s} de Q 1,800.00`, chip('Préstamo en cuotas', 'ambar'), '− Q 300.00', true, 'n2'],
+      ['Trabajadora Ejemplo 5', 'Anticipo de salario · Solo noviembre 2026', chip('Anticipo de salario'), '− Q 500.00', false, ''],
+      ['Trabajadora Ejemplo 4', 'Retención de ISR (proyección) · Solo noviembre 2026', chip('Retención de ISR', 'ambar'), '− Q 370.92', false, ''],
+      ['Trabajador Ejemplo 6', 'Retención de ISR (proyección) · Solo noviembre 2026', chip('Retención de ISR', 'ambar'), '− Q 109.22', false, '']
     ];
-    if (v === 'todas') N.push(['Carlos Méndez Ruiz', 'Comisión de septiembre · Solo septiembre 2026', chip('Comisión', 'verde'), '+ Q 350.00<br><small>cotiza IGSS</small>', false, '']);
+    if (v === 'todas') N.push(['Trabajador Ejemplo 2', 'Comisión de septiembre · Solo septiembre 2026', chip('Comisión', 'verde'), '+ Q 350.00<br><small>cotiza IGSS</small>', false, '']);
     const filas = N.map(([n, sub, tipo, monto, abono, g], i) => fl([`<b>${n}</b><br><small>${sub}</small>`, tipo, d(monto), botones((abono ? [btn('+ Abono', 'abono')] : []).concat([btn('✎', i === 0 ? 'lapiz' : ''), btn(basura, i === 0 ? 'quitar' : '')]))], COL, g));
     return `<div class="gv-barra-t"><span data-g="mes">‹ <b>Noviembre 2026</b> ›</span>${btn('Agregar', 'agregar', true)}</div>
       ${chips([chip('Las de noviembre', v === 'mes' ? 'on' : '', 'delmes'), chip('Todas', v === 'todas' ? 'on' : '', 'todas')], 'vistas')}
@@ -19,14 +19,14 @@ Guia.registrar('novedades', ({ svg, btn, chip, chips, cif, cifs, d, cajita, hoja
   };
   const grid = (c, g) => `<div class="gv-cifs" style="grid-template-columns:repeat(2,1fr)"${g ? ` data-g="${g}"` : ''}>${c.join('')}</div>`;
   const hojaBono = hoja('Bono, descuento o anticipo', `${suave('Entra solo en la planilla que liquida el mes.')}
-    ${grid([campo('Persona *', 'Rosa Tzul Chán'), campo('Tipo *', 'Bono o premio'), campo('Concepto', 'Bono por ventas'), campo('Monto *', 'Q 500.00')], 'campos')}
+    ${grid([campo('Persona *', 'Trabajadora Ejemplo 7'), campo('Tipo *', 'Bono o premio'), campo('Concepto', 'Bono por ventas'), campo('Monto *', 'Q 500.00')], 'campos')}
     ${grid([campo('Cuándo', 'Solo un mes', 'cuando'), campo('Mes', 'noviembre de 2026')])}
     <div class="gv-arch" data-g="cotiza">${cajita(true)}<span>Cotiza al IGSS (forma parte del salario)</span><span></span></div>
     ${campo('Nota', 'Meta de ventas de octubre cumplida')}`, botones([btn('Cancelar'), btn('Guardar', 'guardar', true)]));
   const hojaCuotas = hoja('Bono, descuento o anticipo', `${suave('Entra solo en la planilla que liquida el mes.')}
-    ${grid([campo('Persona *', 'José Ixcot Tum'), campo('Tipo *', 'Préstamo en cuotas'), campo('Concepto', 'Préstamo para útiles'), campo('Cuándo', 'En cuotas'), campo('Total *', 'Q 1,800.00'), campo('Forma de pago', 'Descuento en planilla', 'forma'), campo('Desde', 'agosto de 2026'), campo('Número de cuotas', '6'), campo('Cada cuota', 'Q 300.00')], 'campos')}
+    ${grid([campo('Persona *', 'Trabajador Ejemplo 3'), campo('Tipo *', 'Préstamo en cuotas'), campo('Concepto', 'Préstamo para útiles'), campo('Cuándo', 'En cuotas'), campo('Total *', 'Q 1,800.00'), campo('Forma de pago', 'Descuento en planilla', 'forma'), campo('Desde', 'agosto de 2026'), campo('Número de cuotas', '6'), campo('Cada cuota', 'Q 300.00')], 'campos')}
     <div class="gv-cif" data-g="resumen"><b>6 cuotas de Q 300.00</b><small>Total Q 1,800.00. Se descuenta en la planilla ago 2026 a ene 2027.</small></div>`, botones([btn('Cancelar'), btn('Guardar', 'guardarC', true)]));
-  const hojaAbono = hoja('Anotar un abono', `${suave('José Ixcot Tum · Préstamo para útiles')}
+  const hojaAbono = hoja('Anotar un abono', `${suave('Trabajador Ejemplo 3 · Préstamo para útiles')}
     ${cifs([cif('Total', 'Q 1,800.00'), cif('Descontado a nov 2026', 'Q 1,200.00'), cif('Abonado', 'Q 0.00'), cif('Saldo', 'Q 600.00')], 'saldo')}
     ${grid([campo('Fecha', '10/12/2026'), campo('Monto', 'Q 300.00', 'abMonto')])}${campo('Nota', 'Pagó en efectivo, recibo 0045')}`, botones([btn('Cancelar'), btn('Anotar abono', 'anotar', true)]));
   return {

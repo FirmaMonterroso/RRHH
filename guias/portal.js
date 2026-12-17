@@ -11,26 +11,26 @@ Guia.registrar('portal', ({ svg, IC, btn, chip, chips, fila, tabla, hoja, campo,
   const mini = `<div class="gv-barra-t" data-g="mini"><span>Faltan pasos para que el portal funcione.</span>${btn('Cómo funciona', 'comoFunciona')}</div>`;
   const barraTabs = (on, pend) => barra(chips([chip(`Solicitudes${pend ? ' · ' + pend : ''}`, on === 0 ? 'on' : '', 'cSol'), chip('Accesos', on === 1 ? 'on' : '', 'cAcc'), chip('Códigos QR', on === 2 ? 'on' : '', 'cQr')], 'tabs'), '<span class="gv-suave" data-g="codigo">Código de la empresa: <b>DEMO-01</b></span>');
   const SOL = {
-    datos: ['José Manuel Xicará Tum', 'Cambio de datos · pedido el 24/11/2026 · Cambié de número', 'Teléfono: <s>41785520</s> → <b>55123344</b> · Teléfono de emergencia: <s>34442103</s> → <b>44221100</b>'],
-    constancia: ['José Manuel Xicará Tum', 'Constancia de ingresos · pedido el 24/11/2026 · Para un préstamo en el banco', ''],
-    gloria: ['Gloria Esperanza Tuyuc Mendoza', 'Constancia de trabajo · pedido el 12/11/2026', '']
+    datos: ['Trabajador Ejemplo 4', 'Cambio de datos · pedido el 24/11/2026 · Cambié de número', 'Teléfono: <s>41785520</s> → <b>55123344</b> · Teléfono de emergencia: <s>34442103</s> → <b>44221100</b>'],
+    constancia: ['Trabajador Ejemplo 4', 'Constancia de ingresos · pedido el 24/11/2026 · Para un préstamo en el banco', ''],
+    personaDoce: ['Trabajadora Ejemplo 3', 'Constancia de trabajo · pedido el 12/11/2026', '']
   };
   const filaSol = (k, aprobada) => {
     const [p, t, c] = SOL[k];
-    return fila([`<b>${p}</b><br><small>${t}</small>${c ? `<br><small${k === 'datos' ? ' data-g="cambios"' : ''}>${c}</small>` : ''}${aprobada ? '<br><small>Aprobada por Marco Pineda</small>' : ''}`, aprobada ? chip('Aprobada', 'verde') : chip('Pendiente', 'ambar'), aprobada ? '' : `<span style="display:inline-flex;gap:6px">${btn('Aprobar', k === 'datos' ? 'aprobarDatos' : 'aprobarConst')}${btn('Rechazar', k === 'constancia' ? 'rechazar' : '')}</span>`], k === 'datos' ? 'filaDatos' : '');
+    return fila([`<b>${p}</b><br><small>${t}</small>${c ? `<br><small${k === 'datos' ? ' data-g="cambios"' : ''}>${c}</small>` : ''}${aprobada ? '<br><small>Aprobada por RRHH Ejemplo</small>' : ''}`, aprobada ? chip('Aprobada', 'verde') : chip('Pendiente', 'ambar'), aprobada ? '' : `<span style="display:inline-flex;gap:6px">${btn('Aprobar', k === 'datos' ? 'aprobarDatos' : 'aprobarConst')}${btn('Rechazar', k === 'constancia' ? 'rechazar' : '')}</span>`], k === 'datos' ? 'filaDatos' : '');
   };
   const solicitudes = paso => {
     const datosOk = paso >= 1, constOk = paso >= 2;
     const pend = (datosOk ? 0 : 1) + (constOk ? 0 : 1);
     const pendientes = [!datosOk && filaSol('datos'), !constOk && filaSol('constancia')].filter(Boolean);
-    const hechas = [constOk && filaSol('constancia', true), datosOk && filaSol('datos', true), filaSol('gloria', true)].filter(Boolean);
+    const hechas = [constOk && filaSol('constancia', true), datosOk && filaSol('datos', true), filaSol('personaDoce', true)].filter(Boolean);
     return `${mini}${barraTabs(0, pend)}${tabla(['Persona y solicitud', 'Estado', ''], pendientes.concat(hechas), 'lista')}`;
   };
   const ACC = [
-    ['Andrea Paola Hernández Gómez', 'EMP-011 · DPI 3012457890101', chip('Sin acceso', 'gris'), btn('Dar PIN', 'darPin'), ''],
-    ['Byron Estuardo Chávez Ajú', 'EMP-005 · DPI 2457813690101 · entró el 02/12/2026', chip('Activo', 'verde'), btn('PIN nuevo'), btn(candado, 'candado')],
-    ['José Manuel Xicará Tum', 'EMP-004 · DPI 1984562370101 · entró el 24/11/2026', chip('Activo', 'verde'), btn('PIN nuevo'), btn(candado)],
-    ['Kevin Josué López Sicán', 'EMP-006 · DPI 3254789610101', chip('PIN temporal', 'ambar'), btn('PIN nuevo'), btn(candado)]
+    ['Trabajadora Ejemplo 2', 'EMP-011 · DPI 3012457890101', chip('Sin acceso', 'gris'), btn('Dar PIN', 'darPin'), ''],
+    ['Trabajador Ejemplo 1', 'EMP-005 · DPI 2457813690101 · entró el 02/12/2026', chip('Activo', 'verde'), btn('PIN nuevo'), btn(candado, 'candado')],
+    ['Trabajador Ejemplo 4', 'EMP-004 · DPI 1984562370101 · entró el 24/11/2026', chip('Activo', 'verde'), btn('PIN nuevo'), btn(candado)],
+    ['Trabajador Ejemplo 5', 'EMP-006 · DPI 3254789610101', chip('PIN temporal', 'ambar'), btn('PIN nuevo'), btn(candado)]
   ];
   const accesos = `${mini}${barraTabs(1, 2)}${tabla(['Persona', 'Acceso', ''], ACC.map(([p, s, e, b1, b2]) => fila([`<b>${p}</b><br><small>${s}</small>`, e, `<span style="display:inline-flex;gap:6px">${b1}${b2}</span>`])), 'accesos')}`;
   const qr = `<span style="display:block;width:88px;height:88px;margin:0 auto 6px;border-radius:4px;background:repeating-conic-gradient(var(--text) 0 25%, var(--card) 0 50%) 0 0/16px 16px"></span>`;
@@ -39,8 +39,8 @@ Guia.registrar('portal', ({ svg, IC, btn, chip, chips, fila, tabla, hoja, campo,
       <div class="gv-cif" style="text-align:center">${qr}<b>Planta Mixco</b><small>Ubicación puesta · radio de 150 m</small>${btn('Imprimir', 'imprimirQr')}</div>
       <div class="gv-cif" style="text-align:center">${qr}<b>Tienda zona 1</b><small>Ubicación puesta · radio de 80 m</small>${btn('Imprimir')}</div>
     </div>`;
-  const hojaDatos = hoja('Aprobar el cambio', '<p>Se cambian en la ficha de José Manuel Xicará Tum: Teléfono, Teléfono de emergencia. Queda en su historia.</p>', botones([btn('Cancelar'), btn('Aprobar y cambiar', 'aprobarDatosSi', true)]));
-  const hojaPin = hoja('PIN de Andrea Paola Hernández Gómez', `${suave('Entréguele este PIN temporal. Al entrar escoge el suyo. Este PIN no se vuelve a mostrar.')}
+  const hojaDatos = hoja('Aprobar el cambio', '<p>Se cambian en la ficha de Trabajador Ejemplo 4: Teléfono, Teléfono de emergencia. Queda en su historia.</p>', botones([btn('Cancelar'), btn('Aprobar y cambiar', 'aprobarDatosSi', true)]));
+  const hojaPin = hoja('PIN de Trabajadora Ejemplo 2', `${suave('Entréguele este PIN temporal. Al entrar escoge el suyo. Este PIN no se vuelve a mostrar.')}
     <div class="gv-sinmov" data-g="hojita" style="flex-direction:column;align-items:flex-start"><b>La Espiga · Su acceso al portal</b><span>1. Abra la dirección del portal en su celular. 2. Toque «Soy empleado: entrar con DPI y PIN». 3. Escriba el código de la empresa <b>DEMO-01</b>, los primeros 9 números de su DPI y este PIN:</span><b style="font-size:22px;letter-spacing:.12em">482 913</b><small>Al entrar la primera vez escoge su propio PIN. No se lo diga a nadie.</small></div>`, botones([btn('Imprimir', 'imprimirPin'), btn('Listo', 'listo', true)]));
   return {
     titulo: 'Cómo se trabaja Portal del empleado', pantalla: { titulo: 'Portal del empleado', menu: 8 },
@@ -58,7 +58,7 @@ Guia.registrar('portal', ({ svg, IC, btn, chip, chips, fila, tabla, hoja, campo,
         { t: 'Un cambio de datos muestra lo que tenía y lo que pide poner.', en: 'cambios', ms: 4400 },
         { t: '«Aprobar» un cambio de datos pregunta antes, con los campos que se cambian.', en: 'aprobarDatos', clic: true, luego: { hoja: hojaDatos } },
         { t: 'Al aprobarlo se cambian en su ficha y queda en su historia.', en: 'aprobarDatosSi', clic: true, luego: { hoja: null, arriba: ok('Datos cambiados en su ficha.'), area: solicitudes(1) } },
-        { t: '«Aprobar» una constancia la hace con número y sello, y la persona ya la ve en su portal. «Rechazar» pide un motivo, que también ve la persona.', en: 'aprobarConst', clic: true, luego: { arriba: ok('Constancia de ingresos No. 2026-014 hecha; José Manuel Xicará Tum ya la ve en su portal.'), area: solicitudes(2) }, ms: 6200 }
+        { t: '«Aprobar» una constancia la hace con número y sello, y la persona ya la ve en su portal. «Rechazar» pide un motivo, que también ve la persona.', en: 'aprobarConst', clic: true, luego: { arriba: ok('Constancia de ingresos No. 2026-014 hecha; Trabajador Ejemplo 4 ya la ve en su portal.'), area: solicitudes(2) }, ms: 6200 }
       ] },
       { k: 'accesos', t: '3 · Accesos', e0: { h3: 'Portal del empleado', area: solicitudes(0) }, tomas: [
         { t: '«Accesos» muestra a cada persona activa y si puede entrar al portal.', en: 'cAcc', clic: true, luego: { area: accesos } },

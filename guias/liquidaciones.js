@@ -1,8 +1,8 @@
 Guia.registrar('liquidaciones', ({ svg, IC, btn, chip, chips, cif, cifs, fila, tabla, d, cajita, hoja, campo, botones, ok, suave, barra, h4 }) => {
   const BAJAS = [
-    ['Héctor Rolando Batz Cuxil', 'Fin del contrato el 15/11/2026 · Vendedor de ruta', chip('Por aprobar', 'ambar'), 'Q 3,412.80', ''],
-    ['Luis Fernando Cabrera Solís', 'Renuncia el 30/09/2026 · Maestro panadero', chip('Sin preparar', 'gris'), 'Q 8,356.98', 'filaLuis'],
-    ['Brenda Lisseth Ajú Coy', 'Despido injustificado el 31/07/2026 · Vendedora de mostrador', chip('Aprobada y cerrada', 'verde'), 'Q 18,640.25', '']
+    ['Trabajador Ejemplo 8', 'Fin del contrato el 15/11/2026 · Vendedor de ruta', chip('Por aprobar', 'ambar'), 'Q 3,412.80', ''],
+    ['Trabajador Ejemplo 6', 'Renuncia el 30/09/2026 · Maestro panadero', chip('Sin preparar', 'gris'), 'Q 8,356.98', 'filaPersonaCuatro'],
+    ['Trabajadora Ejemplo 6', 'Despido injustificado el 31/07/2026 · Vendedora de mostrador', chip('Aprobada y cerrada', 'verde'), 'Q 18,640.25', '']
   ];
   const lista = todas => `${barra(suave('Las prestaciones de quien sale de la empresa y su finiquito para firmar. Se dan de baja desde la ficha de cada persona.'), btn('Simular liquidación', 'simular'), 'cabeza')}
     ${chips([chip('Pendientes', todas ? '' : 'on', 'cPend'), chip('Todas', todas ? 'on' : '', 'cTodas')], 'vistas')}
@@ -11,7 +11,7 @@ Guia.registrar('liquidaciones', ({ svg, IC, btn, chip, chips, cif, cifs, fila, t
     sin: [chip('Sin preparar', 'gris'), 'Se ve el cálculo; prepárala para cambiar renglones y aprobarla.', [btn('Preparar liquidación', 'preparar', true), btn('Finiquito', 'finiquito')]],
     prep: [chip('En preparación', 'ambar'), 'Se puede corregir.', [btn('Enviar a aprobar', 'enviar', true), btn('Finiquito', 'finiquito'), btn('Quitar', 'quitar')]],
     por: [chip('Por aprobar', 'ambar'), 'Falta que el administrador de la empresa la apruebe.', [btn('Aprobar y cerrar', 'aprobar', true), btn('Devolver', 'devolver'), btn('Finiquito', 'finiquito')]],
-    cerrada: [chip('Aprobada y cerrada', 'verde'), 'Aprobada por Lucía Herrera el 10/12/2026.', [btn('Reabrir', 'reabrir'), btn('Finiquito', 'finiquito')]]
+    cerrada: [chip('Aprobada y cerrada', 'verde'), 'Aprobada por Administrador Ejemplo el 10/12/2026.', [btn('Reabrir', 'reabrir'), btn('Finiquito', 'finiquito')]]
   };
   const lapiz = g => btn(svg(IC.lapiz), g);
   const detalle = o => {
@@ -33,20 +33,20 @@ Guia.registrar('liquidaciones', ({ svg, IC, btn, chip, chips, cif, cifs, fila, t
         <div data-g="bases">${h4('De dónde salen las bases')}<div class="gv-cifs" style="grid-template-columns:1fr 1fr">${cif('Promedio de 6 meses', 'Q 5,900.00')}${cif('Promedio de 3 meses', 'Q 5,900.00')}${cif('Base del aguinaldo', 'Q 5,900.00')}${cif('Base del Bono 14', 'Q 5,900.00')}</div>${cif('Base de la indemnización', 'Q 7,866.67', '6 meses + 1/6 aguinaldo + 1/6 Bono 14')}</div>
       </div>`;
   };
-  const volver = botones([btn('‹ Luis Fernando Cabrera Solís', 'volver')]);
-  const enDetalle = o => ({ et: 'Luis Fernando Cabrera Solís · Maestro panadero · período del 01/02/2024 al 30/09/2026', h3: 'Liquidación', arriba: volver, area: detalle(o) });
+  const volver = botones([btn('‹ Trabajador Ejemplo 6', 'volver')]);
+  const enDetalle = o => ({ et: 'Trabajador Ejemplo 6 · Maestro panadero · período del 01/02/2024 al 30/09/2026', h3: 'Liquidación', arriba: volver, area: detalle(o) });
   const conAviso = (t, o) => Object.assign(enDetalle(o), { arriba: volver + ok(t) });
   const hojaVac = hoja('Vacaciones no gozadas', `<div class="gv-arch">${cajita(true)}<span>Se paga en esta liquidación</span><span></span></div>
     ${campo('Días de vacaciones de años anteriores sin gozar', '3', 'diasAnt')}${suave('Vacío: los del saldo de Vacaciones. Se suman a los proporcionales y el monto se recalcula.')}
     ${campo('Monto', 'Q 1,955.89')}${suave('Calculado: Q 1,955.89 (cámbialo solo si no quieres el cálculo)')}${campo('Motivo del cambio', '&nbsp;')}`, botones([btn('Cancelar'), btn('Guardar', 'guardarR', true)]));
-  const hojaAprobar = hoja('Aprobar y cerrar · Luis Fernando Cabrera Solís · Renuncia', `${cifs([cif('Prestaciones', 'Q 8,946.98'), cif('Descuentos', 'Q 0.00'), cif('Líquido', 'Q 8,946.98')], 'resumen')}${suave('Al cerrarla se guardan las cifras de hoy y el finiquito sale con ellas. Para corregirla hay que reabrirla con un motivo.')}`, botones([btn('Cancelar'), btn('Aprobar y cerrar', 'aprobarSi', true)]));
+  const hojaAprobar = hoja('Aprobar y cerrar · Trabajador Ejemplo 6 · Renuncia', `${cifs([cif('Prestaciones', 'Q 8,946.98'), cif('Descuentos', 'Q 0.00'), cif('Líquido', 'Q 8,946.98')], 'resumen')}${suave('Al cerrarla se guardan las cifras de hoy y el finiquito sale con ellas. Para corregirla hay que reabrirla con un motivo.')}`, botones([btn('Cancelar'), btn('Aprobar y cerrar', 'aprobarSi', true)]));
   const hojaFiniquito = hoja('Finiquito', `<div data-g="doc"><div class="gv-barra-t"><b>Panificadora La Espiga, S. A.</b><span><b>Liquidación y finiquito</b><br><small>Prestaciones laborales</small></span></div>
-    <div class="gv-cifs" style="grid-template-columns:repeat(3,1fr)">${campo('Trabajador', 'Luis Fernando Cabrera Solís')}${campo('Fecha de ingreso', '01/02/2024')}${campo('Fecha de salida', '30/09/2026')}</div>
+    <div class="gv-cifs" style="grid-template-columns:repeat(3,1fr)">${campo('Trabajador', 'Trabajador Ejemplo 6')}${campo('Fecha de ingreso', '01/02/2024')}${campo('Fecha de salida', '30/09/2026')}</div>
     ${tabla(['Concepto', 'Quetzales'], [fila(['Aguinaldo proporcional', d('Q 4,913.97')]), fila(['Bono 14 proporcional', d('Q 1,487.12')]), fila(['Vacaciones no gozadas', d('Q 2,545.89')]), fila(['<b>Líquido a recibir</b>', d('<b>Q 8,946.98</b>')])])}
-    ${suave('Yo, Luis Fernando Cabrera Solís, hago constar que recibí de Panificadora La Espiga, S. A. la cantidad de Q 8,946.98 por el pago de las prestaciones laborales detalladas en este documento.')}
+    ${suave('Yo, Trabajador Ejemplo 6, hago constar que recibí de Panificadora La Espiga, S. A. la cantidad de Q 8,946.98 por el pago de las prestaciones laborales detalladas en este documento.')}
     <div class="gv-barra-t" data-g="firmas"><span>Firma del trabajador</span><span>Huella</span><span>Por La Espiga</span></div></div>`, botones([btn('Imprimir', 'imprimir'), btn('Cerrar', '', true)]));
-  const hojaSimular = hoja('Simular liquidación', `${suave('Elige a la persona. Después cambias la fecha y el motivo; no se guarda nada.')}${campo('Persona', 'Byron Estuardo Chávez Ajú', 'persona')}`, botones([btn('Cancelar'), btn('Simular', 'simularSi', true)]));
-  const simulacion = `<div class="gv-sinmov" data-g="simCampos"><span><b>Simulación:</b> Byron Estuardo Chávez Ajú sigue trabajando en la empresa. Calcula cuánto le tocaría si saliera en esta fecha; no se guarda nada.</span>
+  const hojaSimular = hoja('Simular liquidación', `${suave('Elige a la persona. Después cambias la fecha y el motivo; no se guarda nada.')}${campo('Persona', 'Trabajador Ejemplo 1', 'persona')}`, botones([btn('Cancelar'), btn('Simular', 'simularSi', true)]));
+  const simulacion = `<div class="gv-sinmov" data-g="simCampos"><span><b>Simulación:</b> Trabajador Ejemplo 1 sigue trabajando en la empresa. Calcula cuánto le tocaría si saliera en esta fecha; no se guarda nada.</span>
       <div class="gv-cifs" style="grid-template-columns:repeat(3,1fr);width:100%;margin:0">${campo('Fecha de salida', '10/12/2026')}${campo('Motivo de la salida', 'Despido injustificado')}${campo('Días de vacaciones de años anteriores', 'Según su saldo')}</div></div>
     ${barra(`${chip('Simulación', 'ambar')} Cambia la fecha o el motivo y el cálculo se actualiza.`, btn('Ver simulación', 'verSim'), 'estado')}
     ${cifs([cif('Prestaciones', 'Q 28,327.44', 'Despido injustificado el 10/12/2026'), cif('Descuentos', 'Q 0.00', 'sin descuentos'), cif('Líquido a pagar', 'Q 28,327.44', 'tiempo laborado: 3 años, 9 meses, 10 días')], 'kpis')}
@@ -65,7 +65,7 @@ Guia.registrar('liquidaciones', ({ svg, IC, btn, chip, chips, cif, cifs, fila, t
       { k: 'calculo', t: '1 · La lista y el cálculo', e0: { h3: 'Liquidaciones', area: lista(false) }, tomas: [
         { t: 'Aquí sale quien ya se dio de baja desde su ficha, con el estado de su liquidación y su líquido.', en: 'lista', ms: 4800 },
         { t: '«Pendientes» muestra las que faltan de preparar o de cerrar; «Todas», también las cerradas.', en: 'cTodas', clic: true, luego: { area: lista(true) }, ms: 4400 },
-        { t: 'Al tocar a la persona se abre su liquidación.', en: 'filaLuis', clic: true, luego: enDetalle() },
+        { t: 'Al tocar a la persona se abre su liquidación.', en: 'filaPersonaCuatro', clic: true, luego: enDetalle() },
         { t: 'Arriba, el total de prestaciones, los descuentos y el líquido a pagar, con el tiempo laborado.', en: 'kpis', ms: 4600 },
         { t: 'Cada renglón dice cómo se calculó. Lo que no corresponde por el motivo de la salida sale como «No se paga».', en: 'rInd', ms: 5200 },
         { t: 'A un lado, de dónde salen las bases: promedio de 6 meses, de 3 meses y las del aguinaldo y el Bono 14.', en: 'bases', ms: 5000 }
@@ -87,7 +87,7 @@ Guia.registrar('liquidaciones', ({ svg, IC, btn, chip, chips, cif, cifs, fila, t
       { k: 'simular', t: '4 · Simular una liquidación', e0: { h3: 'Liquidaciones', area: lista(false) }, tomas: [
         { t: '«Simular liquidación» calcula cuánto le tocaría a alguien que sigue trabajando, sin guardar nada.', en: 'simular', clic: true, luego: { hoja: hojaSimular }, ms: 4600 },
         { t: 'Se elige a la persona de la lista.', en: 'persona' },
-        { t: '«Simular» abre su cálculo.', en: 'simularSi', clic: true, luego: { hoja: null, et: 'Byron Estuardo Chávez Ajú · Ayudante de panadería · entró el 01/03/2023', h3: 'Simular liquidación', area: simulacion } },
+        { t: '«Simular» abre su cálculo.', en: 'simularSi', clic: true, luego: { hoja: null, et: 'Trabajador Ejemplo 1 · Ayudante de panadería · entró el 01/03/2023', h3: 'Simular liquidación', area: simulacion } },
         { t: 'Se cambia la fecha de salida, el motivo y los días de vacaciones de años anteriores: el cálculo se actualiza solo.', en: 'simCampos', ms: 5200 },
         { t: 'Si sale antes de que se le pague el aguinaldo o el Bono 14 del período anterior, aparece como pendiente.', en: 'pendiente', ms: 5000 },
         { t: '«Ver simulación» la muestra para imprimir. Dice que es un cálculo de prueba, no un finiquito.', en: 'verSim', ms: 4600 }

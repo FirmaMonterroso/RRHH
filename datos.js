@@ -1,7 +1,7 @@
 window.RRHHDatos = (() => {
   const NOMBRE_BD = 'monterroso-rrhh-demo';
   const VERSION_BD = 12;
-  const SEMILLA = 14;
+  const SEMILLA = 15;
   const TABLAS = ['empresas', 'usuarios', 'firma_usuarios', 'membresias', 'departamentos', 'puestos', 'sucursales', 'centros_costo', 'horarios', 'empleados', 'empleado_periodos', 'empleado_cambios', 'empleado_documentos', 'archivos', 'bitacora', 'ajustes', 'planillas', 'planilla_lineas', 'dias_mes', 'novedades', 'liquidaciones', 'isr_empleados', 'informe_empleador', 'plantillas', 'documentos_generados', 'ausencias', 'marcas', 'solicitudes', 'felicitaciones', 'asistente_borradores', 'asistente_revisados', 'asistente_uso', 'comunicados', 'eval_ciclos', 'evaluaciones', 'vacantes', 'candidatos'];
   const PLANILLA = ['planillas', 'planilla_lineas', 'dias_mes', 'novedades', 'liquidaciones', 'isr_empleados', 'informe_empleador'];
   const CATALOGOS = ['departamentos', 'puestos', 'sucursales', 'centros_costo', 'horarios'];
@@ -199,16 +199,16 @@ window.RRHHDatos = (() => {
     for (const t of TABLAS) await vaciar(t);
     const E1 = 'emp-la-espiga', E2 = 'emp-altiplano';
     const empresas = [
-      { id: E1, nombre: 'Panificadora La Espiga, S. A.', comercial: 'La Espiga', nit: nitCon('4821937'), patronal_igss: '284519', direccion: '12 avenida 4-25, zona 1, Mixco, Guatemala', telefono: '2440 1180', correo: 'gerencia@laespiga.demo', contacto_igss: 'Lucía Herrera', zona_igss: '1', departamento_igss: '1', municipio_igss: '8', actividad_igss: '154100', representante_legal: 'Lucía Herrera Godoy', cargo_representante: 'Gerente General y Representante Legal', ciudad_documentos: 'Mixco', libro_autorizacion: 'Demo 0451-2026', libro_folio_inicial: '1', frecuencia_pago: 'quincenal', aguinaldo_pago: 'diciembre', paquete: 'hasta30', acceso_firma: true, estado: 'activa', codigo_firma: 'DEMO-01', creada: '2026-10-01T15:00:00.000Z' },
-      { id: E2, nombre: 'Transportes del Altiplano, S. A.', comercial: 'Altiplano', nit: nitCon('7350218'), patronal_igss: '311402', direccion: '4a calle 7-10, zona 3, Quetzaltenango', telefono: '7761 2290', correo: 'admin@altiplano.demo', contacto_igss: 'Jorge Barrios', zona_igss: '3', departamento_igss: '9', municipio_igss: '1', actividad_igss: '602102', representante_legal: 'Jorge Luis Barrios Ixcot', cargo_representante: 'Gerente General', ciudad_documentos: 'Quetzaltenango', frecuencia_pago: 'mensual', aguinaldo_pago: 'mitad', paquete: 'hasta10', acceso_firma: false, estado: 'activa', codigo_firma: 'DEMO-02', creada: '2026-10-15T15:00:00.000Z' }
+      { id: E1, nombre: 'Panificadora La Espiga, S. A.', comercial: 'La Espiga', nit: nitCon('4821937'), patronal_igss: '284519', direccion: '12 avenida 4-25, zona 1, Mixco, Guatemala', telefono: '2440 1180', correo: 'gerencia@laespiga.demo', contacto_igss: 'Administrador Ejemplo', zona_igss: '1', departamento_igss: '1', municipio_igss: '8', actividad_igss: '154100', representante_legal: 'Representante Ejemplo', cargo_representante: 'Gerente General y Representante Legal', ciudad_documentos: 'Mixco', libro_autorizacion: 'Demo 0451-2026', libro_folio_inicial: '1', frecuencia_pago: 'quincenal', aguinaldo_pago: 'diciembre', paquete: 'hasta30', acceso_firma: true, estado: 'activa', codigo_firma: 'DEMO-01', creada: '2026-10-01T15:00:00.000Z' },
+      { id: E2, nombre: 'Transportes del Altiplano, S. A.', comercial: 'Altiplano', nit: nitCon('7350218'), patronal_igss: '311402', direccion: '4a calle 7-10, zona 3, Quetzaltenango', telefono: '7761 2290', correo: 'admin@altiplano.demo', contacto_igss: 'Administrador Ejemplo', zona_igss: '3', departamento_igss: '9', municipio_igss: '1', actividad_igss: '602102', representante_legal: 'Representante Ejemplo', cargo_representante: 'Gerente General', ciudad_documentos: 'Quetzaltenango', frecuencia_pago: 'mensual', aguinaldo_pago: 'mitad', paquete: 'hasta10', acceso_firma: false, estado: 'activa', codigo_firma: 'DEMO-02', creada: '2026-10-15T15:00:00.000Z' }
     ];
     for (const e of empresas) await poner('empresas', e);
     const usuarios = [
       { id: 'u-firma', correo: 'firma@monterroso.demo', nombre: 'Equipo de la firma', clave: 'demo', estado: 'activo' },
-      { id: 'u-admin1', correo: 'gerencia@laespiga.demo', nombre: 'Lucía Herrera', clave: 'demo', estado: 'activo' },
-      { id: 'u-rrhh1', correo: 'rrhh@laespiga.demo', nombre: 'Marco Pineda', clave: 'demo', estado: 'activo' },
-      { id: 'u-jefe1', correo: 'produccion@laespiga.demo', nombre: 'Rosa Cifuentes', clave: 'demo', estado: 'activo' },
-      { id: 'u-admin2', correo: 'admin@altiplano.demo', nombre: 'Jorge Barrios', clave: 'demo', estado: 'activo' }
+      { id: 'u-admin1', correo: 'gerencia@laespiga.demo', nombre: 'Administrador Ejemplo', clave: 'demo', estado: 'activo' },
+      { id: 'u-rrhh1', correo: 'rrhh@laespiga.demo', nombre: 'RRHH Ejemplo', clave: 'demo', estado: 'activo' },
+      { id: 'u-jefe1', correo: 'produccion@laespiga.demo', nombre: 'Jefe Ejemplo', clave: 'demo', estado: 'activo' },
+      { id: 'u-admin2', correo: 'admin@altiplano.demo', nombre: 'Administrador Ejemplo', clave: 'demo', estado: 'activo' }
     ];
     for (const u of usuarios) await poner('usuarios', u);
     await poner('firma_usuarios', { id: 'f-1', usuario_id: 'u-firma', rol: 'admin_firma', activo: true });
@@ -230,25 +230,25 @@ window.RRHHDatos = (() => {
 
     const base = { dia_descanso: '0', cotiza_igss: true, nacionalidad: 'Guatemalteca', tipo_contrato: 'indefinido', jornada: 'diurna', tipo_salario_igss: '1', tiempo_contrato_igss: 'TC', forma_pago: 'deposito', banco: 'Banco Industrial', tipo_cuenta: 'monetaria', bonificacion: 250, estado: 'activo', puesto_confianza: false };
     const gente1 = [
-      ['Ana Lucía', 'Morales Pérez', 'F', '1985-03-14', 'Casada', '2016-02-01', 'Administración', 'Gerente general', 'Planta Mixco', 'Administración', 'Oficina', 14500, { puesto_confianza: true, escolaridad: 'Universitaria', ocupacion: 'Gerente general', ocupacion_igss: 'Directores generales y gerentes generales' }],
-      ['Sofía Alejandra', 'Ramírez Coj', 'F', '1990-07-22', 'Soltera', '2019-05-02', 'Administración', 'Contadora', 'Planta Mixco', 'Administración', 'Oficina', 8200, { escolaridad: 'Universitaria', ocupacion: 'Contadora', ocupacion_igss: 'Contables' }],
-      ['Marco Antonio', 'Pineda Rivas', 'M', '1988-11-02', 'Casado', '2021-01-11', 'Administración', 'Encargado de RRHH', 'Planta Mixco', 'Administración', 'Oficina', 7200, { escolaridad: 'Universitaria', ocupacion: 'Encargado de recursos humanos', ocupacion_igss: 'Profesionales de recursos humanos' }],
-      ['José Manuel', 'Xicará Tum', 'M', '1979-09-30', 'Casado', '2012-06-18', 'Producción', 'Maestro panadero', 'Planta Mixco', 'Planta', 'Planta de madrugada', 6100, { escolaridad: 'Primaria', ocupacion: 'Maestro panadero', ocupacion_igss: 'Panaderos, pasteleros y confiteros' }],
-      ['Byron Estuardo', 'Chávez Ajú', 'M', '1996-04-05', 'Soltero', '2023-03-01', 'Producción', 'Ayudante de panadería', 'Planta Mixco', 'Planta', 'Planta de madrugada', 4100, { escolaridad: 'Básicos', ocupacion: 'Ayudante de panadería', ocupacion_igss: 'Panaderos, pasteleros y confiteros' }],
-      ['Kevin Josué', 'López Sicán', 'M', '2001-12-12', 'Soltero', '2026-08-03', 'Producción', 'Ayudante de panadería', 'Planta Mixco', 'Planta', 'Planta de madrugada', 4000, { tipo_contrato: 'plazo_fijo', fecha_fin_contrato: '2026-12-15', escolaridad: 'Diversificado', ocupacion_igss: '', contacto_nombre: '', contacto_telefono: '' }],
-      ['María José', 'García Velásquez', 'F', '1994-01-19', 'Unida', '2020-09-14', 'Ventas', 'Vendedora de mostrador', 'Tienda zona 1', 'Tiendas', 'Tienda', 4300, { escolaridad: 'Diversificado', ocupacion: 'Vendedora', ocupacion_igss: 'Vendedores y demostradores de tiendas y almacenes' }],
-      ['Carlos Enrique', 'Orellana Batz', 'M', '1987-06-08', 'Casado', '2017-11-20', 'Ventas', 'Vendedor de ruta', 'Planta Mixco', 'Distribución', 'Oficina', 4800, { escolaridad: 'Diversificado', ocupacion: 'Vendedor de ruta', ocupacion_igss: 'Vendedores ambulantes' }],
-      ['Edwin Alberto', 'Son Quiché', 'M', '1992-10-27', 'Casado', '2022-02-07', 'Logística', 'Piloto repartidor', 'Planta Mixco', 'Distribución', 'Planta de madrugada', 4600, { escolaridad: 'Básicos', ocupacion: 'Piloto', ocupacion_igss: 'Conductores de camiones pesados' }],
-      ['Gloria Esperanza', 'Tuyuc Mendoza', 'F', '1983-05-03', 'Viuda', '2014-08-25', 'Logística', 'Bodeguero', 'Planta Mixco', 'Planta', 'Oficina', 4200, { escolaridad: 'Primaria', ocupacion: 'Bodeguera', ocupacion_igss: '' , ocupacion_igss_codigo: '', afiliacion_igss: '', nit: '' }],
-      ['Andrea Paola', 'Hernández Gómez', 'F', '1999-08-16', 'Soltera', '2025-06-02', 'Ventas', 'Vendedora de mostrador', 'Tienda zona 1', 'Tiendas', 'Tienda', 4100, { escolaridad: 'Diversificado', ocupacion: 'Vendedora', ocupacion_igss: 'Vendedores y demostradores de tiendas y almacenes', forma_pago: 'efectivo', banco: '', tipo_cuenta: '' }],
-      ['Luis Fernando', 'Cabrera Solís', 'M', '1990-02-21', 'Soltero', '2018-04-09', 'Producción', 'Maestro panadero', 'Planta Mixco', 'Planta', 'Planta de madrugada', 5900, { estado: 'baja', fecha_reingreso: '2024-02-01', fecha_baja: '2026-09-30', tipo_baja: 'renuncia', motivo_baja: 'Se mudó a Escuintla', escolaridad: 'Básicos', ocupacion_igss: 'Panaderos, pasteleros y confiteros' }]
+      ['Trabajadora', 'Ejemplo 1', 'F', '1985-03-14', 'Casada', '2016-02-01', 'Administración', 'Gerente general', 'Planta Mixco', 'Administración', 'Oficina', 14500, { puesto_confianza: true, escolaridad: 'Universitaria', ocupacion: 'Gerente general', ocupacion_igss: 'Directores generales y gerentes generales' }],
+      ['Trabajadora', 'Ejemplo 5', 'F', '1990-07-22', 'Soltera', '2019-05-02', 'Administración', 'Contadora', 'Planta Mixco', 'Administración', 'Oficina', 8200, { escolaridad: 'Universitaria', ocupacion: 'Contadora', ocupacion_igss: 'Contables' }],
+      ['Trabajador', 'Ejemplo 7', 'M', '1988-11-02', 'Casado', '2021-01-11', 'Administración', 'Encargado de RRHH', 'Planta Mixco', 'Administración', 'Oficina', 7200, { escolaridad: 'Universitaria', ocupacion: 'Encargado de recursos humanos', ocupacion_igss: 'Profesionales de recursos humanos' }],
+      ['Trabajador', 'Ejemplo 4', 'M', '1979-09-30', 'Casado', '2012-06-18', 'Producción', 'Maestro panadero', 'Planta Mixco', 'Planta', 'Planta de madrugada', 6100, { escolaridad: 'Primaria', ocupacion: 'Maestro panadero', ocupacion_igss: 'Panaderos, pasteleros y confiteros' }],
+      ['Trabajador', 'Ejemplo 1', 'M', '1996-04-05', 'Soltero', '2023-03-01', 'Producción', 'Ayudante de panadería', 'Planta Mixco', 'Planta', 'Planta de madrugada', 4100, { escolaridad: 'Básicos', ocupacion: 'Ayudante de panadería', ocupacion_igss: 'Panaderos, pasteleros y confiteros' }],
+      ['Trabajador', 'Ejemplo 5', 'M', '2001-12-12', 'Soltero', '2026-08-03', 'Producción', 'Ayudante de panadería', 'Planta Mixco', 'Planta', 'Planta de madrugada', 4000, { tipo_contrato: 'plazo_fijo', fecha_fin_contrato: '2026-12-15', escolaridad: 'Diversificado', ocupacion_igss: '', contacto_nombre: '', contacto_telefono: '' }],
+      ['Trabajadora', 'Ejemplo 4', 'F', '1994-01-19', 'Unida', '2020-09-14', 'Ventas', 'Vendedora de mostrador', 'Tienda zona 1', 'Tiendas', 'Tienda', 4300, { escolaridad: 'Diversificado', ocupacion: 'Vendedora', ocupacion_igss: 'Vendedores y demostradores de tiendas y almacenes' }],
+      ['Trabajador', 'Ejemplo 2', 'M', '1987-06-08', 'Casado', '2017-11-20', 'Ventas', 'Vendedor de ruta', 'Planta Mixco', 'Distribución', 'Oficina', 4800, { escolaridad: 'Diversificado', ocupacion: 'Vendedor de ruta', ocupacion_igss: 'Vendedores ambulantes' }],
+      ['Trabajador', 'Ejemplo 3', 'M', '1992-10-27', 'Casado', '2022-02-07', 'Logística', 'Piloto repartidor', 'Planta Mixco', 'Distribución', 'Planta de madrugada', 4600, { escolaridad: 'Básicos', ocupacion: 'Piloto', ocupacion_igss: 'Conductores de camiones pesados' }],
+      ['Trabajadora', 'Ejemplo 3', 'F', '1983-05-03', 'Viuda', '2014-08-25', 'Logística', 'Bodeguero', 'Planta Mixco', 'Planta', 'Oficina', 4200, { escolaridad: 'Primaria', ocupacion: 'Bodeguera', ocupacion_igss: '' , ocupacion_igss_codigo: '', afiliacion_igss: '', nit: '' }],
+      ['Trabajadora', 'Ejemplo 2', 'F', '1999-08-16', 'Soltera', '2025-06-02', 'Ventas', 'Vendedora de mostrador', 'Tienda zona 1', 'Tiendas', 'Tienda', 4100, { escolaridad: 'Diversificado', ocupacion: 'Vendedora', ocupacion_igss: 'Vendedores y demostradores de tiendas y almacenes', forma_pago: 'efectivo', banco: '', tipo_cuenta: '' }],
+      ['Trabajador', 'Ejemplo 6', 'M', '1990-02-21', 'Soltero', '2018-04-09', 'Producción', 'Maestro panadero', 'Planta Mixco', 'Planta', 'Planta de madrugada', 5900, { estado: 'baja', fecha_reingreso: '2024-02-01', fecha_baja: '2026-09-30', tipo_baja: 'renuncia', motivo_baja: 'Se mudó a Escuintla', escolaridad: 'Básicos', ocupacion_igss: 'Panaderos, pasteleros y confiteros' }]
     ];
     const gente2 = [
-      ['Jorge Luis', 'Barrios Ixcot', 'M', '1980-01-09', 'Casado', '2015-03-02', 'Administración', 'Gerente', 'Predio Quetzaltenango', 'Administración', 'Oficina', 11000, { puesto_confianza: true, escolaridad: 'Universitaria' }],
-      ['Hilda Marisol', 'Coyoy Pac', 'F', '1993-09-11', 'Soltera', '2019-07-01', 'Administración', 'Secretaria', 'Predio Quetzaltenango', 'Administración', 'Oficina', 4300, { escolaridad: 'Diversificado' }],
-      ['Mario René', 'Tzoc Ordóñez', 'M', '1984-12-24', 'Casado', '2013-10-14', 'Operaciones', 'Piloto de bus', 'Predio Quetzaltenango', 'Flota', 'Ruta', 5200, { escolaridad: 'Primaria' }],
-      ['Rigoberto', 'Ajanel Quemé', 'M', '1977-06-30', 'Casado', '2010-05-03', 'Operaciones', 'Mecánico', 'Predio Quetzaltenango', 'Flota', 'Oficina', 5600, { escolaridad: 'Básicos' }],
-      ['Walter Iván', 'Chuc Batz', 'M', '1998-03-17', 'Soltero', '2024-01-15', 'Operaciones', 'Piloto de bus', 'Predio Quetzaltenango', 'Flota', 'Ruta', 5000, { escolaridad: 'Diversificado' }]
+      ['Trabajador', 'Ejemplo 1', 'M', '1980-01-09', 'Casado', '2015-03-02', 'Administración', 'Gerente', 'Predio Quetzaltenango', 'Administración', 'Oficina', 11000, { puesto_confianza: true, escolaridad: 'Universitaria' }],
+      ['Trabajadora', 'Ejemplo 1', 'F', '1993-09-11', 'Soltera', '2019-07-01', 'Administración', 'Secretaria', 'Predio Quetzaltenango', 'Administración', 'Oficina', 4300, { escolaridad: 'Diversificado' }],
+      ['Trabajador', 'Ejemplo 2', 'M', '1984-12-24', 'Casado', '2013-10-14', 'Operaciones', 'Piloto de bus', 'Predio Quetzaltenango', 'Flota', 'Ruta', 5200, { escolaridad: 'Primaria' }],
+      ['Trabajador', 'Ejemplo 3', 'M', '1977-06-30', 'Casado', '2010-05-03', 'Operaciones', 'Mecánico', 'Predio Quetzaltenango', 'Flota', 'Oficina', 5600, { escolaridad: 'Básicos' }],
+      ['Trabajador', 'Ejemplo 4', 'M', '1998-03-17', 'Soltero', '2024-01-15', 'Operaciones', 'Piloto de bus', 'Predio Quetzaltenango', 'Flota', 'Ruta', 5000, { escolaridad: 'Diversificado' }]
     ];
     const munis = { 'Guatemala': ['Guatemala', 'Mixco', 'Villa Nueva', 'San Juan Sacatepéquez'], 'Chimaltenango': ['Chimaltenango', 'Tecpán Guatemala'], 'Sacatepéquez': ['Antigua Guatemala'], 'Quetzaltenango': ['Quetzaltenango', 'Salcajá'], 'Totonicapán': ['Totonicapán'], 'Escuintla': ['Escuintla'] };
     const deps = Object.keys(munis);
@@ -265,14 +265,14 @@ window.RRHHDatos = (() => {
           dpi, nit: nitCon(String(3000000 + n * 104729 + (E === E1 ? 0 : 17)).slice(0, 7)), afiliacion_igss: String(1000000000 + n * 86453 + (E === E1 ? 0 : 9)),
           depto_nacimiento: dn, muni_nacimiento: ms[n % ms.length], direccion: E === E1 ? 'Zona ' + ((n % 7) + 1) + ', Mixco' : 'Zona ' + ((n % 5) + 1) + ', Quetzaltenango',
           telefono: (E === E1 ? '5' : '4') + String(1200000 + n * 37511).slice(0, 7), correo: '',
-          contacto_nombre: 'Familiar de ' + nombres.split(' ')[0], contacto_parentesco: n % 2 ? 'Esposo(a)' : 'Madre', contacto_telefono: '3' + String(4400000 + n * 21031).slice(0, 7),
+          contacto_nombre: 'Familiar Ejemplo', contacto_parentesco: n % 2 ? 'Esposo(a)' : 'Madre', contacto_telefono: '3' + String(4400000 + n * 21031).slice(0, 7),
           fecha_ingreso: ingreso, departamento_id: d[dep], puesto_id: p[pue], sucursal_id: s[suc], centro_costo_id: c[cc], horario_id: h[hor],
           salario, cuenta: '0' + String(13000000 + n * 51713).slice(0, 8), escolaridad: '', ocupacion: pue, ocupacion_igss: '', creado: ahora(), ...extra
         };
         if (fila.forma_pago !== 'deposito') fila.cuenta = '';
         fila.ocupacion_igss_codigo = fila.ocupacion_igss_codigo != null ? fila.ocupacion_igss_codigo : ({ 'Gerente general': '1210', 'Contadora': '3433', 'Encargado de RRHH': '2412', 'Maestro panadero': '7412', 'Ayudante de panadería': '7412', 'Vendedora de mostrador': '5220', 'Vendedor de ruta': '9111', 'Piloto repartidor': '8324', 'Gerente': '1210', 'Piloto de bus': '8323', 'Mecánico': '7231', 'Secretaria': '4115' }[pue] || '');
         nombresAlDia(fila, null);
-        const maya = { 'José Manuel': '11', 'Edwin Alberto': '10', 'Gloria Esperanza': '11', 'Byron Estuardo': '10', 'Mario René': '12', 'Rigoberto': '12', 'Walter Iván': '10' }[nombres];
+        const maya = { '1|4': '11', '1|9': '10', '1|10': '11', '1|5': '10', '2|3': '12', '2|4': '12', '2|5': '10' }[(E === E1 ? '1|' : '2|') + n];
         Object.assign(fila, { pueblo: maya ? '1' : '5', comunidad_linguistica: maya || '99', hijos: String((n * 7) % 4), discapacidad: '1', doc_tipo: '1', contrato_forma: '2', nivel_academico: { Universitaria: '10', Diversificado: '7', 'Básicos': '5', Primaria: '3' }[fila.escolaridad] || '' });
         fila.estado_civil = { Casado: 'Casado(a)', Casada: 'Casado(a)', Soltero: 'Soltero(a)', Soltera: 'Soltero(a)', Unido: 'Unido(a)', Unida: 'Unido(a)', Viudo: 'Viudo(a)', Viuda: 'Viudo(a)' }[fila.estado_civil] || fila.estado_civil;
         await poner('empleados', fila);
@@ -281,47 +281,47 @@ window.RRHHDatos = (() => {
     await crear(E1, gente1, d1, p1, s1, c1, h1);
     await crear(E2, gente2, d2, p2, s2, c2, h2);
     const emps = await todos('empleados');
-    const porNombre = n => emps.find(e => e.nombres === n);
+    const porNombre = (n, E = E1) => emps.find(e => e.empresa_id === E && nombreDeFila(e) === n);
     const doc = async (emp, tipo, nombre, vence, contenido) => {
       const blob = new Blob([contenido], { type: 'text/plain' });
       const a = { id: id(), empresa_id: emp.empresa_id, nombre, tipo_mime: 'text/plain', tam: blob.size, blob };
       await poner('archivos', a);
       await poner('empleado_documentos', { id: id(), empresa_id: emp.empresa_id, empleado_id: emp.id, tipo, nombre, archivo_id: a.id, vence: vence || '', subido_por: 'u-rrhh1', subido: '2026-10-05T16:00:00.000Z' });
     };
-    const ana = porNombre('Ana Lucía'), jose = porNombre('José Manuel'), kevin = porNombre('Kevin Josué'), edwin = porNombre('Edwin Alberto');
-    await doc(ana, 'DPI', 'DPI Ana Lucía Morales.txt', '2027-03-14', 'Archivo de ejemplo de la demo: copia del DPI.');
-    await doc(ana, 'Contrato de trabajo', 'Contrato Ana Lucía Morales.txt', '', 'Archivo de ejemplo de la demo: contrato de trabajo.');
-    await doc(jose, 'DPI', 'DPI José Manuel Xicará.txt', '2026-12-10', 'Archivo de ejemplo de la demo: copia del DPI.');
-    await doc(jose, 'Tarjeta de salud', 'Tarjeta de salud José Xicará.txt', '2026-12-01', 'Archivo de ejemplo de la demo: tarjeta de salud.');
-    await doc(kevin, 'Contrato de trabajo', 'Contrato a plazo Kevin López.txt', '2026-12-15', 'Archivo de ejemplo de la demo: contrato a plazo fijo.');
-    await doc(edwin, 'Licencia de conducir', 'Licencia Edwin Son.txt', '2026-12-20', 'Archivo de ejemplo de la demo: licencia de conducir.');
-    const luis = porNombre('Luis Fernando');
-    await poner('empleado_periodos', { id: id(), empresa_id: luis.empresa_id, empleado_id: luis.id, departamento_id: luis.departamento_id, inicio: '2018-04-09', fin: '2023-06-30', liquidado: true, motivo: 'renuncia', liquidacion_id: '', nota: 'Se fue a trabajar a otra panadería', creado: '2023-06-30T15:00:00.000Z' });
-    await poner('empleado_periodos', { id: id(), empresa_id: luis.empresa_id, empleado_id: luis.id, departamento_id: luis.departamento_id, inicio: '2024-02-01', fin: '2026-09-30', liquidado: false, motivo: 'renuncia', liquidacion_id: '', nota: 'Se mudó a Escuintla', creado: '2026-09-30T15:00:00.000Z' });
-    const sofia = porNombre('Sofía Alejandra');
-    await poner('empleado_cambios', { id: id(), empresa_id: E1, empleado_id: sofia.id, campo: 'salario', etiqueta: 'Salario', antes: 7800, despues: 8200, por: 'u-rrhh1', por_nombre: 'Marco Pineda', cuando: '2026-07-01T15:00:00.000Z' });
-    const maria = porNombre('María José'), carlos = porNombre('Carlos Enrique'), mario = porNombre('Mario René');
+    const tf1 = porNombre('Trabajadora Ejemplo 1'), tm4 = porNombre('Trabajador Ejemplo 4'), tm5 = porNombre('Trabajador Ejemplo 5'), tm3 = porNombre('Trabajador Ejemplo 3');
+    await doc(tf1, 'DPI', 'DPI Trabajadora Ejemplo 1.txt', '2027-03-14', 'Archivo de ejemplo de la demo: copia del DPI.');
+    await doc(tf1, 'Contrato de trabajo', 'Contrato Trabajadora Ejemplo 1.txt', '', 'Archivo de ejemplo de la demo: contrato de trabajo.');
+    await doc(tm4, 'DPI', 'DPI Trabajador Ejemplo 4.txt', '2026-12-10', 'Archivo de ejemplo de la demo: copia del DPI.');
+    await doc(tm4, 'Tarjeta de salud', 'Tarjeta de salud Trabajador Ejemplo 4.txt', '2026-12-01', 'Archivo de ejemplo de la demo: tarjeta de salud.');
+    await doc(tm5, 'Contrato de trabajo', 'Contrato a plazo Trabajador Ejemplo 5.txt', '2026-12-15', 'Archivo de ejemplo de la demo: contrato a plazo fijo.');
+    await doc(tm3, 'Licencia de conducir', 'Licencia Trabajador Ejemplo 3.txt', '2026-12-20', 'Archivo de ejemplo de la demo: licencia de conducir.');
+    const tm6 = porNombre('Trabajador Ejemplo 6');
+    await poner('empleado_periodos', { id: id(), empresa_id: tm6.empresa_id, empleado_id: tm6.id, departamento_id: tm6.departamento_id, inicio: '2018-04-09', fin: '2023-06-30', liquidado: true, motivo: 'renuncia', liquidacion_id: '', nota: 'Se fue a trabajar a otra panadería', creado: '2023-06-30T15:00:00.000Z' });
+    await poner('empleado_periodos', { id: id(), empresa_id: tm6.empresa_id, empleado_id: tm6.id, departamento_id: tm6.departamento_id, inicio: '2024-02-01', fin: '2026-09-30', liquidado: false, motivo: 'renuncia', liquidacion_id: '', nota: 'Se mudó a Escuintla', creado: '2026-09-30T15:00:00.000Z' });
+    const tf5 = porNombre('Trabajadora Ejemplo 5');
+    await poner('empleado_cambios', { id: id(), empresa_id: E1, empleado_id: tf5.id, campo: 'salario', etiqueta: 'Salario', antes: 7800, despues: 8200, por: 'u-rrhh1', por_nombre: 'RRHH Ejemplo', cuando: '2026-07-01T15:00:00.000Z' });
+    const tf4 = porNombre('Trabajadora Ejemplo 4'), tm2 = porNombre('Trabajador Ejemplo 2'), tm8 = porNombre('Trabajador Ejemplo 2', E2);
     const nov = async (emp, f) => poner('novedades', { id: id(), empresa_id: emp.empresa_id, empleado_id: emp.id, creado: '2026-10-01T15:00:00.000Z', creado_por: 'u-rrhh1', ...f });
-    await nov(jose, { tipo: 'prestamo', concepto: 'Préstamo personal', monto: 300, modo: 'cuotas', desde: '2026-09', cuotas: 6, nota: 'Q 1,800.00 en 6 cuotas' });
-    await nov(ana, { tipo: 'isr', concepto: 'Retención de ISR', monto: 354.75, modo: 'fija', desde: '2026-01', hasta: '' });
-    await nov(maria, { tipo: 'comision', concepto: 'Comisión por ventas', monto: 450, modo: 'una', periodo: '2026-11', cotiza_igss: true });
-    await nov(carlos, { tipo: 'descuento', concepto: 'Almuerzos del comedor', monto: 120, modo: 'una', periodo: '2026-11' });
-    await nov(edwin, { tipo: 'bono', concepto: 'Bono por puntualidad', monto: 200, modo: 'fija', desde: '2026-10', hasta: '', cotiza_igss: true });
-    await nov(mario, { tipo: 'anticipo', concepto: 'Adelanto pedido el 10 de noviembre', monto: 500, modo: 'una', periodo: '2026-11' });
-    const aus = async (emp, f) => poner('ausencias', { id: id(), empresa_id: emp.empresa_id, empleado_id: emp.id, departamento_id: emp.departamento_id, creado: '2026-11-02T15:00:00.000Z', creado_por: 'u-rrhh1', creado_por_nombre: 'Marco Pineda', ...f });
+    await nov(tm4, { tipo: 'prestamo', concepto: 'Préstamo personal', monto: 300, modo: 'cuotas', desde: '2026-09', cuotas: 6, nota: 'Q 1,800.00 en 6 cuotas' });
+    await nov(tf1, { tipo: 'isr', concepto: 'Retención de ISR', monto: 354.75, modo: 'fija', desde: '2026-01', hasta: '' });
+    await nov(tf4, { tipo: 'comision', concepto: 'Comisión por ventas', monto: 450, modo: 'una', periodo: '2026-11', cotiza_igss: true });
+    await nov(tm2, { tipo: 'descuento', concepto: 'Almuerzos del comedor', monto: 120, modo: 'una', periodo: '2026-11' });
+    await nov(tm3, { tipo: 'bono', concepto: 'Bono por puntualidad', monto: 200, modo: 'fija', desde: '2026-10', hasta: '', cotiza_igss: true });
+    await nov(tm8, { tipo: 'anticipo', concepto: 'Adelanto pedido el 10 de noviembre', monto: 500, modo: 'una', periodo: '2026-11' });
+    const aus = async (emp, f) => poner('ausencias', { id: id(), empresa_id: emp.empresa_id, empleado_id: emp.id, departamento_id: emp.departamento_id, creado: '2026-11-02T15:00:00.000Z', creado_por: 'u-rrhh1', creado_por_nombre: 'RRHH Ejemplo', ...f });
     const diasPlan = (per, ds, c) => ({ [per]: Object.fromEntries(ds.map(d => [d, c])) });
-    const byron = porNombre('Byron Estuardo'), marco = porNombre('Marco Antonio');
-    const julAna = diasPlan('2026-07', [13, 14, 15, 16, 17, 20, 21, 22, 23, 24], 'V');
-    await aus(ana, { tipo: 'vacaciones', desde: '2026-07-13', hasta: '2026-07-24', dias: 10, motivo: 'Vacaciones de medio año', estado: 'aprobada', plan_dias: julAna, pintado: { '2026-07': Object.fromEntries(Object.keys(julAna['2026-07']).map(d => [d, ''])) }, resuelta_por_nombre: 'Lucía Herrera', resuelta: '2026-07-01T15:00:00.000Z', creado: '2026-06-28T15:00:00.000Z' });
-    await poner('dias_mes', { id: ana.id + '|2026-07', empresa_id: E1, empleado_id: ana.id, periodo: '2026-07', grupo_id: 'principal', dias: { ...julAna['2026-07'] }, horas_extra: 0 });
-    await aus(edwin, { tipo: 'falta', desde: '2026-11-18', hasta: '2026-11-18', dias: 1, motivo: 'No se presentó ni avisó', estado: 'aprobada', plan_dias: diasPlan('2026-11', [18], '0'), pintado: { '2026-11': { 18: '' } }, resuelta_por_nombre: 'Marco Pineda', resuelta: '2026-11-19T15:00:00.000Z' });
-    await poner('dias_mes', { id: edwin.id + '|2026-11', empresa_id: E1, empleado_id: edwin.id, periodo: '2026-11', grupo_id: 'principal', dias: { 18: '0' }, horas_extra: 0 });
-    await aus(byron, { tipo: 'sin_goce', desde: '2026-11-27', hasta: '2026-11-27', dias: 1, motivo: 'Trámite personal en Chimaltenango', estado: 'pendiente', plan_dias: diasPlan('2026-11', [27], 'L') });
-    await aus(jose, { tipo: 'suspension_igss', subtipo: 'enfermedad', desde: '2026-11-30', hasta: '2026-12-04', dias: 5, motivo: 'Suspensión por enfermedad, certificado del IGSS', estado: 'pendiente', plan_dias: { '2026-11': { 30: 'S' }, '2026-12': { 1: 'S', 2: 'S', 3: 'S', 4: 'S' } } });
-    await aus(marco, { tipo: 'vacaciones', desde: '2026-12-21', hasta: '2026-12-31', dias: 8, motivo: 'Fin de año', estado: 'pendiente', plan_dias: diasPlan('2026-12', [21, 22, 23, 24, 28, 29, 30, 31], 'V') });
-    await poner('empleados', { ...ana, vac_arranque_fecha: '2026-02-01', vac_arranque_saldo: 20 });
+    const tm1 = porNombre('Trabajador Ejemplo 1'), tm7 = porNombre('Trabajador Ejemplo 7');
+    const julPlan = diasPlan('2026-07', [13, 14, 15, 16, 17, 20, 21, 22, 23, 24], 'V');
+    await aus(tf1, { tipo: 'vacaciones', desde: '2026-07-13', hasta: '2026-07-24', dias: 10, motivo: 'Vacaciones de medio año', estado: 'aprobada', plan_dias: julPlan, pintado: { '2026-07': Object.fromEntries(Object.keys(julPlan['2026-07']).map(d => [d, ''])) }, resuelta_por_nombre: 'Administrador Ejemplo', resuelta: '2026-07-01T15:00:00.000Z', creado: '2026-06-28T15:00:00.000Z' });
+    await poner('dias_mes', { id: tf1.id + '|2026-07', empresa_id: E1, empleado_id: tf1.id, periodo: '2026-07', grupo_id: 'principal', dias: { ...julPlan['2026-07'] }, horas_extra: 0 });
+    await aus(tm3, { tipo: 'falta', desde: '2026-11-18', hasta: '2026-11-18', dias: 1, motivo: 'No se presentó ni avisó', estado: 'aprobada', plan_dias: diasPlan('2026-11', [18], '0'), pintado: { '2026-11': { 18: '' } }, resuelta_por_nombre: 'RRHH Ejemplo', resuelta: '2026-11-19T15:00:00.000Z' });
+    await poner('dias_mes', { id: tm3.id + '|2026-11', empresa_id: E1, empleado_id: tm3.id, periodo: '2026-11', grupo_id: 'principal', dias: { 18: '0' }, horas_extra: 0 });
+    await aus(tm1, { tipo: 'sin_goce', desde: '2026-11-27', hasta: '2026-11-27', dias: 1, motivo: 'Trámite personal en Chimaltenango', estado: 'pendiente', plan_dias: diasPlan('2026-11', [27], 'L') });
+    await aus(tm4, { tipo: 'suspension_igss', subtipo: 'enfermedad', desde: '2026-11-30', hasta: '2026-12-04', dias: 5, motivo: 'Suspensión por enfermedad, certificado del IGSS', estado: 'pendiente', plan_dias: { '2026-11': { 30: 'S' }, '2026-12': { 1: 'S', 2: 'S', 3: 'S', 4: 'S' } } });
+    await aus(tm7, { tipo: 'vacaciones', desde: '2026-12-21', hasta: '2026-12-31', dias: 8, motivo: 'Fin de año', estado: 'pendiente', plan_dias: diasPlan('2026-12', [21, 22, 23, 24, 28, 29, 30, 31], 'V') });
+    await poner('empleados', { ...tf1, vac_arranque_fecha: '2026-02-01', vac_arranque_saldo: 20 });
     const hor = {}; (await todos('horarios')).forEach(h => { hor[h.id] = h; });
-    const marcar = [['José Manuel', 0], ['Byron Estuardo', 1], ['Kevin Josué', 2], ['Carlos Enrique', 3], ['María José', 4], ['Sofía Alejandra', 5]];
+    const marcar = [['Trabajador Ejemplo 4', 0], ['Trabajador Ejemplo 1', 1], ['Trabajador Ejemplo 5', 2], ['Trabajador Ejemplo 2', 3], ['Trabajadora Ejemplo 4', 4], ['Trabajadora Ejemplo 5', 5]];
     const hm = (t, min) => { const [h, m] = t.split(':').map(Number); const x = h * 60 + m + min; return String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0'); };
     for (const [nom, n] of marcar) {
       const emp = porNombre(nom), h = hor[emp.horario_id];
@@ -330,10 +330,10 @@ window.RRHHDatos = (() => {
       for (let d = 2; d <= 24; d++) {
         const dow = new Date(2026, 10, d).getDay();
         if (dow === 0 || (dow === 6 && !sab)) continue;
-        if (nom === 'Byron Estuardo' && d === 11) continue;
+        if (nom === 'Trabajador Ejemplo 1' && d === 11) continue;
         let ent = ((n * 7 + d * 3) % 9) - 5, sal = ((n * 5 + d) % 6);
-        if (nom === 'Kevin Josué' && d % 5 === 0) ent = 18;
-        if (nom === 'Carlos Enrique' && dow === 2) sal = 90;
+        if (nom === 'Trabajador Ejemplo 5' && d % 5 === 0) ent = 18;
+        if (nom === 'Trabajador Ejemplo 2' && dow === 2) sal = 90;
         const fecha = '2026-11-' + String(d).padStart(2, '0');
         await poner('marcas', { id: emp.id + '|' + fecha, empresa_id: emp.empresa_id, empleado_id: emp.id, departamento_id: emp.departamento_id, fecha, entrada: hm(h.entrada, ent), salida: hm(h.salida, sal), origen: 'reloj' });
       }
@@ -343,29 +343,29 @@ window.RRHHDatos = (() => {
       await poner('usuarios', { id: uid, correo: '', nombre: nombreDeFila(emp), tipo: 'empleado', empleado_id: emp.id, empresa_id: emp.empresa_id, pin_sal: sal, pin_hash: await hashPin(pin, sal), pin_temporal: temporal, intentos: 0, estado: 'activo' });
       await poner('membresias', { id: id(), usuario_id: uid, empresa_id: emp.empresa_id, rol: 'empleado', empleado_id: emp.id, departamento_id: emp.departamento_id, activo: true, desde: '2026-11-20' });
     };
-    await portal(jose, '123456', false);
-    await portal(kevin, '111111', true);
-    await poner('solicitudes', { id: id(), empresa_id: E1, empleado_id: jose.id, departamento_id: jose.departamento_id, tipo: 'constancia', plantilla_id: 'b-ingresos', plantilla: 'Constancia de ingresos', motivo: 'Para un préstamo en el banco', estado: 'pendiente', creado: '2026-11-24T14:00:00.000Z' });
-    await poner('solicitudes', { id: id(), empresa_id: E1, empleado_id: jose.id, departamento_id: jose.departamento_id, tipo: 'datos', cambios: { telefono: { antes: jose.telefono, despues: '55123344' }, contacto_telefono: { antes: jose.contacto_telefono, despues: '44221100' } }, motivo: 'Cambié de número', estado: 'pendiente', creado: '2026-11-24T15:00:00.000Z' });
+    await portal(tm4, '123456', false);
+    await portal(tm5, '111111', true);
+    await poner('solicitudes', { id: id(), empresa_id: E1, empleado_id: tm4.id, departamento_id: tm4.departamento_id, tipo: 'constancia', plantilla_id: 'b-ingresos', plantilla: 'Constancia de ingresos', motivo: 'Para un préstamo en el banco', estado: 'pendiente', creado: '2026-11-24T14:00:00.000Z' });
+    await poner('solicitudes', { id: id(), empresa_id: E1, empleado_id: tm4.id, departamento_id: tm4.departamento_id, tipo: 'datos', cambios: { telefono: { antes: tm4.telefono, despues: '55123344' }, contacto_telefono: { antes: tm4.contacto_telefono, despues: '44221100' } }, motivo: 'Cambié de número', estado: 'pendiente', creado: '2026-11-24T15:00:00.000Z' });
     const cicloId = id();
     const activos1 = (await todos('empleados')).filter(e => e.empresa_id === E1 && e.estado !== 'baja');
     const COMP = [['calidad', 'Calidad del trabajo', 'Hace su trabajo bien, completo y sin errores.'], ['responsabilidad', 'Responsabilidad', 'Cumple lo que se le pide a tiempo y cuida lo que se le confía.'], ['puntualidad', 'Puntualidad y asistencia', 'Llega a tiempo y no falta sin motivo.'], ['equipo', 'Trabajo en equipo', 'Colabora con sus compañeros y comparte lo que sabe.'], ['servicio', 'Actitud y servicio', 'Trata bien a clientes y compañeros y tiene buena disposición.']].map(([i, t, d]) => ({ id: i, t, d }));
-    await poner('eval_ciclos', { id: cicloId, empresa_id: E1, nombre: 'Evaluación anual 2026', tipo: 'anual', desde: '2026-01-01', hasta: '2026-12-31', limite: '2026-12-15', peso_metas: 40, auto: true, empleados: activos1.map(e => e.id), estado: 'abierto', por_nombre: 'Marco Pineda', creado: '2026-11-18T15:00:00.000Z' });
+    await poner('eval_ciclos', { id: cicloId, empresa_id: E1, nombre: 'Evaluación anual 2026', tipo: 'anual', desde: '2026-01-01', hasta: '2026-12-31', limite: '2026-12-15', peso_metas: 40, auto: true, empleados: activos1.map(e => e.id), estado: 'abierto', por_nombre: 'RRHH Ejemplo', creado: '2026-11-18T15:00:00.000Z' });
     const notas = arr => Object.fromEntries(COMP.map((c, i) => [c.id, arr[i]]));
     for (const e of activos1) {
       const ev = { id: `${cicloId}|${e.id}`, empresa_id: E1, ciclo_id: cicloId, empleado_id: e.id, departamento_id: e.departamento_id, competencias: COMP.map(c => ({ ...c })), metas: [], cerrada: false, creado: '2026-11-18T15:00:00.000Z' };
-      if (e.nombres === 'Sofía Alejandra') Object.assign(ev, { auto: { notas: notas([5, 5, 4, 4, 5]), logros: 'Cerré todos los meses a tiempo y ordené el archivo de compras.', cuando: '2026-11-19T15:00:00.000Z' }, jefe: { notas: notas([5, 4, 5, 4, 4]), fortalezas: 'Ordenada y muy puntual con los cierres.', mejorar: 'Explicar mejor los reportes a gerencia.', comentario: '', por_nombre: 'Lucía Herrera', cuando: '2026-11-20T15:00:00.000Z' }, metas: [{ t: 'Cerrar cada mes antes del día 10', peso: 100, avance: 90 }], cerrada: true, cerrada_por: 'Marco Pineda', cerrada_cuando: '2026-11-21T15:00:00.000Z', final: { nota: 88.8, comp: 88, metas: 90, categoria: 'Supera lo esperado', plan: 'Para el siguiente período, Sofía y su jefe acuerdan:\n1. Preparar un resumen de una página de cada cierre para gerencia.\n2. Revisar el avance en una plática corta cada mes.' } });
-      if (e.nombres === 'María José') Object.assign(ev, { auto: { notas: notas([4, 4, 3, 5, 5]), logros: 'Atendí la tienda sola en temporada alta.', apoyo: 'Manejo de la caja nueva.', cuando: '2026-11-20T15:00:00.000Z' }, jefe: { notas: notas([4, 4, 3, 4, 5]), fortalezas: 'Excelente trato con los clientes.', mejorar: 'Llegar a tiempo los lunes.', comentario: '', por_nombre: 'Lucía Herrera', cuando: '2026-11-22T15:00:00.000Z' } });
-      if (e.nombres === 'Byron Estuardo') Object.assign(ev, { auto: { notas: notas([4, 4, 4, 5, 4]), logros: 'Aprendí a manejar el horno grande.', cuando: '2026-11-21T15:00:00.000Z' } });
+      if (nombreDeFila(e) === 'Trabajadora Ejemplo 5') Object.assign(ev, { auto: { notas: notas([5, 5, 4, 4, 5]), logros: 'Cerré todos los meses a tiempo y ordené el archivo de compras.', cuando: '2026-11-19T15:00:00.000Z' }, jefe: { notas: notas([5, 4, 5, 4, 4]), fortalezas: 'Ordenada y muy puntual con los cierres.', mejorar: 'Explicar mejor los reportes a gerencia.', comentario: '', por_nombre: 'Administrador Ejemplo', cuando: '2026-11-20T15:00:00.000Z' }, metas: [{ t: 'Cerrar cada mes antes del día 10', peso: 100, avance: 90 }], cerrada: true, cerrada_por: 'RRHH Ejemplo', cerrada_cuando: '2026-11-21T15:00:00.000Z', final: { nota: 88.8, comp: 88, metas: 90, categoria: 'Supera lo esperado', plan: 'Para el siguiente período, Trabajadora Ejemplo 5 y su jefe acuerdan:\n1. Preparar un resumen de una página de cada cierre para gerencia.\n2. Revisar el avance en una plática corta cada mes.' } });
+      if (nombreDeFila(e) === 'Trabajadora Ejemplo 4') Object.assign(ev, { auto: { notas: notas([4, 4, 3, 5, 5]), logros: 'Atendí la tienda sola en temporada alta.', apoyo: 'Manejo de la caja nueva.', cuando: '2026-11-20T15:00:00.000Z' }, jefe: { notas: notas([4, 4, 3, 4, 5]), fortalezas: 'Excelente trato con los clientes.', mejorar: 'Llegar a tiempo los lunes.', comentario: '', por_nombre: 'Administrador Ejemplo', cuando: '2026-11-22T15:00:00.000Z' } });
+      if (nombreDeFila(e) === 'Trabajador Ejemplo 1') Object.assign(ev, { auto: { notas: notas([4, 4, 4, 5, 4]), logros: 'Aprendí a manejar el horno grande.', cuando: '2026-11-21T15:00:00.000Z' } });
       await poner('evaluaciones', ev);
     }
     const p1n = Object.fromEntries(Object.entries(p1));
     const vacId = id();
-    await poner('vacantes', { id: vacId, empresa_id: E1, puesto_id: p1n['Ayudante de panadería'], titulo: 'Se busca ayudante de panadería', departamento_id: d1['Producción'], sucursal_id: s1['Planta Mixco'], plazas: 1, cierra: '2026-12-20', jornada: 'Lunes a sábado de 4:00 a 12:00', salario_desde: 4100, salario_hasta: 4300, mostrar_salario: true, descripcion: 'Buscamos una persona con ganas de aprender el oficio de panadería para apoyar al maestro panadero en la producción de madrugada.\n\n**Lo que hará:** preparar masas, hornear, mantener limpia el área y apoyar en el empaque.', requisitos: 'Mayor de 18 años\nTarjeta de salud vigente (o sacarla al entrar)\nDisponibilidad para el horario de madrugada\nVivir cerca de Mixco (deseable)', ofrecemos: 'Todas las prestaciones de ley: IGSS, aguinaldo, Bono 14, vacaciones y bonificación incentivo. Pan del día para llevar.', publica: true, en_portal: true, estado: 'abierta', token: 'ayudante2026', por_nombre: 'Marco Pineda', creado: '2026-11-15T15:00:00.000Z' });
+    await poner('vacantes', { id: vacId, empresa_id: E1, puesto_id: p1n['Ayudante de panadería'], titulo: 'Se busca ayudante de panadería', departamento_id: d1['Producción'], sucursal_id: s1['Planta Mixco'], plazas: 1, cierra: '2026-12-20', jornada: 'Lunes a sábado de 4:00 a 12:00', salario_desde: 4100, salario_hasta: 4300, mostrar_salario: true, descripcion: 'Buscamos una persona con ganas de aprender el oficio de panadería para apoyar al maestro panadero en la producción de madrugada.\n\n**Lo que hará:** preparar masas, hornear, mantener limpia el área y apoyar en el empaque.', requisitos: 'Mayor de 18 años\nTarjeta de salud vigente (o sacarla al entrar)\nDisponibilidad para el horario de madrugada\nVivir cerca de Mixco (deseable)', ofrecemos: 'Todas las prestaciones de ley: IGSS, aguinaldo, Bono 14, vacaciones y bonificación incentivo. Pan del día para llevar.', publica: true, en_portal: true, estado: 'abierta', token: 'ayudante2026', por_nombre: 'RRHH Ejemplo', creado: '2026-11-15T15:00:00.000Z' });
     const cand = (f, cuando) => poner('candidatos', { id: id(), empresa_id: E1, vacante_id: vacId, notas: [], creado: cuando, modificado: cuando, ...f });
-    await cand({ nombres: 'Diego Alejandro', apellidos: 'Pérez Cúmez', dpi: '2987456123010', telefono: '55418877', correo: 'diego.perez@correo.demo', fecha_nacimiento: '2002-03-11', direccion: 'Zona 6, Mixco', escolaridad: 'Básicos', experiencia: 'Un año en una panadería de barrio, haciendo pan francés y dulce.', pretension: 'Q 4,200.00', origen: 'web', etapa: 'recibido' }, '2026-11-24T14:00:00.000Z');
-    await cand({ nombres: 'Wendy Marisol', apellidos: 'Cholotío Ramírez', telefono: '42115566', escolaridad: 'Diversificado', experiencia: 'Trabajó en una pastelería en Antigua.', origen: 'rrhh', etapa: 'entrevista', visto: true, calificacion: 4, anotado_por: 'Marco Pineda', notas: [{ t: 'Trajo su CV a la planta. Entrevista el viernes a las 10:00.', por: 'Marco Pineda', cuando: '2026-11-20T15:00:00.000Z' }] }, '2026-11-19T15:00:00.000Z');
-    await cand({ nombres: 'Esteban', apellidos: 'Xicará Ajú', telefono: '31447788', comentario: 'Es mi sobrino, es muy trabajador y vive cerca.', origen: 'referido', referido_por: jose.id, referido_nombre: 'José Manuel Xicará Tum', etapa: 'recibido' }, '2026-11-23T15:00:00.000Z');
+    await cand({ nombres: 'Candidato', apellidos: 'Ejemplo 1', dpi: '2987456123010', telefono: '55418877', correo: 'candidato1@correo.demo', fecha_nacimiento: '2002-03-11', direccion: 'Zona 6, Mixco', escolaridad: 'Básicos', experiencia: 'Un año en una panadería de barrio, haciendo pan francés y dulce.', pretension: 'Q 4,200.00', origen: 'web', etapa: 'recibido' }, '2026-11-24T14:00:00.000Z');
+    await cand({ nombres: 'Candidata', apellidos: 'Ejemplo 2', telefono: '42115566', escolaridad: 'Diversificado', experiencia: 'Trabajó en una pastelería en Antigua.', origen: 'rrhh', etapa: 'entrevista', visto: true, calificacion: 4, anotado_por: 'RRHH Ejemplo', notas: [{ t: 'Trajo su CV a la planta. Entrevista el viernes a las 10:00.', por: 'RRHH Ejemplo', cuando: '2026-11-20T15:00:00.000Z' }] }, '2026-11-19T15:00:00.000Z');
+    await cand({ nombres: 'Candidato', apellidos: 'Ejemplo 3', telefono: '31447788', comentario: 'Es mi sobrino, es muy trabajador y vive cerca.', origen: 'referido', referido_por: tm4.id, referido_nombre: 'Trabajador Ejemplo 4', etapa: 'recibido' }, '2026-11-23T15:00:00.000Z');
     await poner('ajustes', { id: 'semilla', version: SEMILLA, cuando: ahora() });
   }
 
@@ -880,7 +880,7 @@ window.RRHHDatos = (() => {
     return e;
   }
 
-  async function dpiDemo(nombres) { const e = (await todos('empleados')).find(x => x.nombres === nombres); return e ? e.dpi : ''; }
+  async function dpiDemo(nombres) { const e = (await todos('empleados')).find(x => x.empresa_id === 'emp-la-espiga' && nombreDeFila(x) === nombres); return e ? e.dpi : ''; }
   async function generarPin(empleado_id) {
     if (REAL) {
       const e = await uno('empleados', empleado_id);
@@ -1037,12 +1037,12 @@ window.RRHHDatos = (() => {
 
   const DEMO = [
     { correo: 'firma@monterroso.demo', titulo: 'Firma Monterroso', sub: 'Ve todas las empresas con acceso abierto' },
-    { correo: 'gerencia@laespiga.demo', titulo: 'Administradora', sub: 'La Espiga · todo de su empresa' },
+    { correo: 'gerencia@laespiga.demo', titulo: 'Administrador', sub: 'La Espiga · todo de su empresa' },
     { correo: 'rrhh@laespiga.demo', titulo: 'Encargado de RRHH', sub: 'La Espiga · empleados y catálogos' },
-    { correo: 'produccion@laespiga.demo', titulo: 'Jefa de Producción', sub: 'La Espiga · solo su área, sin salarios' },
+    { correo: 'produccion@laespiga.demo', titulo: 'Jefe de Producción', sub: 'La Espiga · solo su área, sin salarios' },
     { correo: 'admin@altiplano.demo', titulo: 'Administrador', sub: 'Altiplano · acceso de la firma cerrado' },
-    { empleado: true, codigo: 'DEMO-01', nombres: 'José Manuel', pin: '123456', titulo: 'Empleado: José Manuel', sub: 'La Espiga · portal del empleado' },
-    { empleado: true, codigo: 'DEMO-01', nombres: 'Kevin Josué', pin: '111111', titulo: 'Empleado: Kevin (PIN temporal)', sub: 'La Espiga · cambia su PIN al entrar' }
+    { empleado: true, codigo: 'DEMO-01', nombres: 'Trabajador Ejemplo 4', pin: '123456', titulo: 'Empleado: Trabajador Ejemplo 4', sub: 'La Espiga · portal del empleado' },
+    { empleado: true, codigo: 'DEMO-01', nombres: 'Trabajador Ejemplo 5', pin: '111111', titulo: 'Empleado: Trabajador Ejemplo 5 (PIN temporal)', sub: 'La Espiga · cambia su PIN al entrar' }
   ];
 
   return { vacantePublica, postular, iniciar, entrar, entrarEmpleado, pedirClave, enRecuperacion, enlaceFallido, claveNueva, dpiDemo, cambiarPin, generarPin, quitarPortal, portalDe, salir, yo, rol, listar, obtener, guardar, borrar, subirArchivo, verArchivo, invitar, altaEmpresa, reiniciar, escuchar, nitValido, ROLES, ETIQUETAS, CATALOGOS, PLANILLA, DEMO, demo: !REAL, real: REAL, aceptarInvitacion, urlPortal: () => REAL ? RRHH_URL : location.origin + location.pathname };

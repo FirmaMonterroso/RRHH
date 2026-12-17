@@ -2,11 +2,11 @@ Guia.registrar('isr', ({ btn, cif, cifs, d, hoja, campo, botones, ok, suave, h4 
   const fl = (cols, t, g) => `<div class="gv-fila" style="grid-template-columns:${t}"${g ? ` data-g="${g}"` : ''}>${cols.map(c => `<span>${c}</span>`).join('')}</div>`;
   const COL = '2.2fr 1fr 1fr 1fr 1fr 1.2fr 36px';
   const GENTE = [
-    ['Lucía Herrera Sandoval', 'NIT 3456789-0', 'Q 147,000.00', 'Q 89,020.80', 'Q 4,451.04', 'Q 3,709.20', 'Q 370.92'],
-    ['Mario López Ajú', 'NIT 5678901-2', 'Q 81,000.00', 'Q 26,208.60', 'Q 1,310.43', 'Q 1,091.99', 'Q 109.22'],
-    ['Ana Lucía Pérez Gómez', 'NIT 8765432-1', 'Q 53,400.00', 'Q 0.00', 'Q 0.00', 'Q 0.00', 'Q 0.00'],
-    ['Carlos Méndez Ruiz', 'NIT 2345678-9', 'Q 48,742.50', 'Q 0.00', 'Q 0.00', 'Q 0.00', 'Q 0.00'],
-    ['José Ixcot Tum', 'NIT 6543210-7', 'Q 49,800.00', 'Q 0.00', 'Q 0.00', 'Q 0.00', 'Q 0.00']
+    ['Trabajadora Ejemplo 4', 'NIT 3456789-0', 'Q 147,000.00', 'Q 89,020.80', 'Q 4,451.04', 'Q 3,709.20', 'Q 370.92'],
+    ['Trabajador Ejemplo 6', 'NIT 5678901-2', 'Q 81,000.00', 'Q 26,208.60', 'Q 1,310.43', 'Q 1,091.99', 'Q 109.22'],
+    ['Trabajadora Ejemplo 1', 'NIT 8765432-1', 'Q 53,400.00', 'Q 0.00', 'Q 0.00', 'Q 0.00', 'Q 0.00'],
+    ['Trabajador Ejemplo 2', 'NIT 2345678-9', 'Q 48,742.50', 'Q 0.00', 'Q 0.00', 'Q 0.00', 'Q 0.00'],
+    ['Trabajador Ejemplo 3', 'NIT 6543210-7', 'Q 49,800.00', 'Q 0.00', 'Q 0.00', 'Q 0.00', 'Q 0.00']
   ];
   const vista = op => {
     const o = op || {};
@@ -18,15 +18,15 @@ Guia.registrar('isr', ({ btn, cif, cifs, d, hoja, campo, botones, ok, suave, h4 
       <div class="gv-tabla" data-g="lista">${fl(['<b>Persona</b>', '<b>Renta del año</b>', '<b>Imponible</b>', '<b>ISR del año</b>', '<b>Retenido</b>', '<b>Este mes</b>', ''], COL)}${filas.join('')}</div>`;
   };
   const CC = 'minmax(0,1fr) 110px';
-  const hojaDet = hoja('Lucía Herrera Sandoval · Proyección del ISR de 2026 · Noviembre 2026', `<div style="display:grid;grid-template-columns:1.5fr 1fr;gap:14px">
+  const hojaDet = hoja('Trabajadora Ejemplo 4 · Proyección del ISR de 2026 · Noviembre 2026', `<div style="display:grid;grid-template-columns:1.5fr 1fr;gap:14px">
     <div>${h4('Cálculo')}<div class="gv-tabla" data-g="calculo">${[['Devengado hasta el mes anterior', 'Q 122,500.00'], ['Salario y bonificación por 2 meses que faltan', 'Q 24,500.00'], ['<b>Renta del año</b>', '<b>Q 147,000.00</b>'], ['Deducción única', '− Q 51,024.00'], ['IGSS laboral del año', '− Q 6,955.20'], ['<b>Renta imponible</b>', '<b>Q 89,020.80</b>'], ['ISR del año (5 %)', 'Q 4,451.04'], ['Retenido hasta el mes anterior', '− Q 3,709.20'], ['<b>Este mes (lo que falta ÷ 2)</b>', '<b>Q 370.92</b>']].map(([a, b]) => fl([a, d(b)], CC)).join('')}</div></div>
     <div>${h4('Meses de 2026')}<div class="gv-tabla" data-g="meses">${fl(['<b>Mes</b>', '<b>Devengado</b>', '<b>ISR</b>'], '1fr 1fr 1fr')}${['enero', 'febrero', 'marzo', 'abril'].map(m => fl([`${m}<br><small>Planilla cerrada</small>`, d('Q 12,250.00'), d('Q 370.92')], '1fr 1fr 1fr')).join('')}</div></div></div>`,
     botones([btn('Cerrar', 'cerrar', true)]));
-  const hojaExt = hoja('Otro patrono e IVA', `${suave('Lucía Herrera Sandoval · 2026. Si también trabaja con otro patrono, lo que gana ahí se suma; si el otro le paga más, retiene él (art. 77). La planilla del IVA (hasta Q 12,000) solo entra en diciembre o en su último mes.')}
+  const hojaExt = hoja('Otro patrono e IVA', `${suave('Trabajadora Ejemplo 4 · 2026. Si también trabaja con otro patrono, lo que gana ahí se suma; si el otro le paga más, retiene él (art. 77). La planilla del IVA (hasta Q 12,000) solo entra en diciembre o en su último mes.')}
     <div class="gv-cifs" style="grid-template-columns:repeat(2,1fr)" data-g="otro">${campo('NIT del otro patrono', '')}${campo('Nombre del otro patrono', '')}${campo('Lo que gana ahí en el año', '')}${campo('ISR que le retiene ese patrono', '')}</div>
     ${campo('Planilla del IVA', 'Q 12,000.00 · hasta Q 12,000', 'iva')}`, botones([btn('Cancelar'), btn('Guardar', 'guardar', true)]));
   const hojaPoner = hoja('Poner el ISR en la planilla', `${suave('Se anota en «Bonos y descuentos» la retención de ISR de noviembre de 2 personas (Q 480.14). La planilla del mes la descuenta sola.')}
-    ${cifs([cif('Lucía Herrera Sandoval', 'Q 370.92'), cif('Mario López Ajú', 'Q 109.22')])}`, botones([btn('Cancelar'), btn('Poner el ISR', 'confirmar', true)]));
+    ${cifs([cif('Trabajadora Ejemplo 4', 'Q 370.92'), cif('Trabajador Ejemplo 6', 'Q 109.22')])}`, botones([btn('Cancelar'), btn('Poner el ISR', 'confirmar', true)]));
   return {
     titulo: 'Cómo se trabaja ISR', pantalla: { titulo: 'ISR de los empleados', menu: 7, mes: 'Noviembre 2026', herm: [['IGSS del mes', 'ISR', 'Libro de salarios', 'Informe del Empleador'], 1] },
     para: 'Cuánto ISR retener a cada persona este mes, con la proyección del año; se pone en la planilla con un botón y sale el Excel para RetenISR.',

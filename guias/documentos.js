@@ -1,25 +1,25 @@
 Guia.registrar('documentos', ({ btn, chip, fila, tabla, cajita, hoja, campo, botones, ok, ojo, suave, h4, pestanas }) => {
   const tabs = on => pestanas([['Hacer', 'tHacer'], ['Hechos · 3', 'tHechos'], ['Carnés', 'tCarnes'], ['Plantillas', 'tPlantillas']], on, 'pestanas');
   const GENTE = [
-    ['Ana Lucía Morales Pérez', 'EMP-001 · Gerente general'],
-    ['Byron Estuardo Chávez Ajú', 'EMP-005 · Ayudante de panadería'],
-    ['José Manuel Xicará Tum', 'EMP-004 · Maestro panadero'],
-    ['Kevin Josué López Sicán', 'EMP-006 · Ayudante de panadería'],
-    ['María José García Velásquez', 'EMP-007 · Vendedora de mostrador']
+    ['Trabajadora Ejemplo 1', 'EMP-001 · Gerente general'],
+    ['Trabajador Ejemplo 1', 'EMP-005 · Ayudante de panadería'],
+    ['Trabajador Ejemplo 4', 'EMP-004 · Maestro panadero'],
+    ['Trabajador Ejemplo 5', 'EMP-006 · Ayudante de panadería'],
+    ['Trabajadora Ejemplo 4', 'EMP-007 · Vendedora de mostrador']
   ];
-  const listaGente = () => `${suave('Elige a la persona y después el documento.')}${tabla(['Persona', 'Código · puesto', ''], GENTE.map(([n, s], i) => fila([`<b>${n}</b>`, s, btn('›', i === 1 ? 'byron' : '')], i === 1 ? 'filaByron' : '')), 'gente')}`;
-  const elegir = hoja('Hacer documento · Byron Estuardo Chávez Ajú', `${h4('Contratos')}${botones([btn('Contrato de trabajo')])}${h4('Constancias')}${botones([btn('Constancia de trabajo', 'constancia'), btn('Constancia de ingresos')])}${h4('Cartas')}${botones([btn('Carta al IGSS'), btn('Carta al IRTRA')])}${h4('Del día a día')}${botones([btn('Amonestación'), btn('Carta de aumento'), btn('Solicitud de vacaciones'), btn('Carta libre')])}${suave('El carné se hace desde Documentos › Carnés, con varias personas a la vez.')}`, botones([btn('Cerrar')]));
-  const armar = listo => hoja('Constancia de trabajo · Byron Estuardo Chávez Ajú', `<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
-      <div>${listo ? ok('Listo para firmar', 'estado') : ojo('Falta un dato: <b>Afiliación al IGSS</b>. Tócalo para abrir la ficha.', 'estado')}${campo('Texto del documento', 'Por este medio hacemos constar que <b>Byron Estuardo Chávez Ajú</b>, con DPI número 2541 87963 0101, labora en Panificadora La Espiga, S. A. desde el 1 de marzo de 2023…', 'texto')}${suave('Se arma solo con la ficha; lo que cambies aquí vale solo para este documento.')}</div>
-      <div data-g="vista" style="padding:10px;border:1px solid var(--border);border-radius:8px;font-size:11px"><b>Panificadora La Espiga, S. A.</b><br><small>12 avenida 4-25, zona 1, Mixco</small><p style="text-align:center;font-weight:700;margin:10px 0">CONSTANCIA DE TRABAJO</p><p>Por este medio hacemos constar que <b>Byron Estuardo Chávez Ajú</b> labora en la empresa en el puesto de Ayudante de panadería…</p><p style="text-align:center;margin-top:18px">______________________<br>Ana Lucía Morales Pérez</p></div></div>`, botones([btn('Cancelar'), btn('Imprimir y guardar', 'imprimir', true)]));
+  const listaGente = () => `${suave('Elige a la persona y después el documento.')}${tabla(['Persona', 'Código · puesto', ''], GENTE.map(([n, s], i) => fila([`<b>${n}</b>`, s, btn('›', i === 1 ? 'personaUno' : '')], i === 1 ? 'filaPersonaUno' : '')), 'gente')}`;
+  const elegir = hoja('Hacer documento · Trabajador Ejemplo 1', `${h4('Contratos')}${botones([btn('Contrato de trabajo')])}${h4('Constancias')}${botones([btn('Constancia de trabajo', 'constancia'), btn('Constancia de ingresos')])}${h4('Cartas')}${botones([btn('Carta al IGSS'), btn('Carta al IRTRA')])}${h4('Del día a día')}${botones([btn('Amonestación'), btn('Carta de aumento'), btn('Solicitud de vacaciones'), btn('Carta libre')])}${suave('El carné se hace desde Documentos › Carnés, con varias personas a la vez.')}`, botones([btn('Cerrar')]));
+  const armar = listo => hoja('Constancia de trabajo · Trabajador Ejemplo 1', `<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div>${listo ? ok('Listo para firmar', 'estado') : ojo('Falta un dato: <b>Afiliación al IGSS</b>. Tócalo para abrir la ficha.', 'estado')}${campo('Texto del documento', 'Por este medio hacemos constar que <b>Trabajador Ejemplo 1</b>, con DPI número 2541 87963 0101, labora en Panificadora La Espiga, S. A. desde el 1 de marzo de 2023…', 'texto')}${suave('Se arma solo con la ficha; lo que cambies aquí vale solo para este documento.')}</div>
+      <div data-g="vista" style="padding:10px;border:1px solid var(--border);border-radius:8px;font-size:11px"><b>Panificadora La Espiga, S. A.</b><br><small>12 avenida 4-25, zona 1, Mixco</small><p style="text-align:center;font-weight:700;margin:10px 0">CONSTANCIA DE TRABAJO</p><p>Por este medio hacemos constar que <b>Trabajador Ejemplo 1</b> labora en la empresa en el puesto de Ayudante de panadería…</p><p style="text-align:center;margin-top:18px">______________________<br>Trabajadora Ejemplo 1</p></div></div>`, botones([btn('Cancelar'), btn('Imprimir y guardar', 'imprimir', true)]));
   const HECHOS = [
-    ['Constancia de trabajo · No. 0003-2026', 'Byron Estuardo Chávez Ajú · 10/12/2026 · Marco Pineda'],
-    ['Contrato de trabajo · No. 0002-2026', 'Kevin Josué López Sicán · 03/08/2026 · Marco Pineda'],
-    ['Carta al IRTRA · No. 0001-2026', 'Andrea Paola Hernández Gómez · 02/06/2026 · Marco Pineda']
+    ['Constancia de trabajo · No. 0003-2026', 'Trabajador Ejemplo 1 · 10/12/2026 · RRHH Ejemplo'],
+    ['Contrato de trabajo · No. 0002-2026', 'Trabajador Ejemplo 5 · 03/08/2026 · RRHH Ejemplo'],
+    ['Carta al IRTRA · No. 0001-2026', 'Trabajadora Ejemplo 2 · 02/06/2026 · RRHH Ejemplo']
   ];
   const listaHechos = tabla(['Documento y número', 'Persona · fecha · quién lo hizo', ''], HECHOS.map(([t, s], i) => fila([`<b>${t}</b>`, s, btn('Ver', i === 0 ? 'verHecho' : '')])), 'hechos');
-  const verHecho = hoja('Constancia de trabajo · No. 0003-2026', `<div data-g="copia" style="padding:12px;border:1px solid var(--border);border-radius:8px;font-size:11px"><b>Panificadora La Espiga, S. A.</b><span style="float:right">No. 0003-2026</span><p style="text-align:center;font-weight:700;margin:10px 0">CONSTANCIA DE TRABAJO</p><p>Por este medio hacemos constar que <b>Byron Estuardo Chávez Ajú</b> labora en la empresa desde el 1 de marzo de 2023…</p></div>${suave('Es la copia que quedó en su expediente, con su número y el sello de la empresa.')}`, botones([btn('Imprimir', 'reimprimir'), btn('Cerrar', '', true)]));
-  const CARNES = [['Ana Lucía Morales Pérez', 'EMP-001 · Gerente general', true], ['José Manuel Xicará Tum', 'EMP-004 · Maestro panadero', true], ['Byron Estuardo Chávez Ajú', 'EMP-005 · Ayudante de panadería', false], ['Kevin Josué López Sicán', 'EMP-006 · Ayudante de panadería', false]];
+  const verHecho = hoja('Constancia de trabajo · No. 0003-2026', `<div data-g="copia" style="padding:12px;border:1px solid var(--border);border-radius:8px;font-size:11px"><b>Panificadora La Espiga, S. A.</b><span style="float:right">No. 0003-2026</span><p style="text-align:center;font-weight:700;margin:10px 0">CONSTANCIA DE TRABAJO</p><p>Por este medio hacemos constar que <b>Trabajador Ejemplo 1</b> labora en la empresa desde el 1 de marzo de 2023…</p></div>${suave('Es la copia que quedó en su expediente, con su número y el sello de la empresa.')}`, botones([btn('Imprimir', 'reimprimir'), btn('Cerrar', '', true)]));
+  const CARNES = [['Trabajadora Ejemplo 1', 'EMP-001 · Gerente general', true], ['Trabajador Ejemplo 4', 'EMP-004 · Maestro panadero', true], ['Trabajador Ejemplo 1', 'EMP-005 · Ayudante de panadería', false], ['Trabajador Ejemplo 5', 'EMP-006 · Ayudante de panadería', false]];
   const listaCarnes = marcadas => `<div class="gv-arch" data-g="marcarC">${cajita(marcadas)}<span>${marcadas ? '11 marcadas' : 'Marcar todas'}</span><span>${btn('Imprimir carnés', 'imprimirC', true)}</span></div>
     ${suave('Tamaño tarjeta (8.6 × 5.4 cm). Si la persona tiene un documento «Fotografía», sale su foto.')}
     ${tabla(['', 'Persona', 'Foto'], CARNES.map(([n, s, f], i) => fila([cajita(marcadas), `<b>${n}</b><br><small>${s}</small>`, chip(f ? 'Con foto' : 'Sin foto', f ? 'verde' : 'ambar', i === 2 ? 'sinFoto' : '')])), 'carnes')}`;
@@ -40,11 +40,11 @@ Guia.registrar('documentos', ({ btn, chip, fila, tabla, cajita, hoja, campo, bot
     caps: [
       { k: 'hacer', t: '1 · Hacer un documento', e0: { arriba: tabs(0), et: pie, h3: 'Hacer', area: listaGente() }, tomas: [
         { t: 'En «Hacer» sale todo el personal. Primero se elige a la persona y después el documento.', en: 'gente', ms: 4400 },
-        { t: 'Al tocar a la persona salen las plantillas por grupo: contratos, constancias, cartas y las del día a día.', en: 'filaByron', clic: true, luego: { hoja: elegir, hojaAncha: true }, ms: 4600 },
+        { t: 'Al tocar a la persona salen las plantillas por grupo: contratos, constancias, cartas y las del día a día.', en: 'filaPersonaUno', clic: true, luego: { hoja: elegir, hojaAncha: true }, ms: 4600 },
         { t: 'Se elige el documento; por ejemplo, la constancia de trabajo.', en: 'constancia', clic: true, luego: { hoja: armar(false), hojaAncha: true } },
         { t: 'A la derecha se ve como sale en papel. Si falta un dato de la ficha, sale arriba y se llena desde aquí mismo.', en: 'estado', ms: 5200, luego: { hoja: armar(true), hojaAncha: true } },
         { t: 'Con el dato completo dice «Listo para firmar». El texto se puede cambiar solo para este documento.', en: 'texto', ms: 4800 },
-        { t: '«Imprimir y guardar» le da número, guarda una copia en su expediente y lo imprime.', en: 'imprimir', clic: true, luego: { hoja: null, arriba: tabs(0) + ok('Constancia de trabajo No. 0003-2026 guardada en el expediente de Byron Estuardo Chávez Ajú.') }, ms: 4600 }
+        { t: '«Imprimir y guardar» le da número, guarda una copia en su expediente y lo imprime.', en: 'imprimir', clic: true, luego: { hoja: null, arriba: tabs(0) + ok('Constancia de trabajo No. 0003-2026 guardada en el expediente de Trabajador Ejemplo 1.') }, ms: 4600 }
       ] },
       { k: 'hechos', t: '2 · Los ya hechos', e0: { arriba: tabs(0), et: pie, h3: 'Hacer', area: listaGente() }, tomas: [
         { t: '«Hechos» guarda todos los documentos con su número, del más nuevo al más viejo.', en: 'tHechos', clic: true, luego: { arriba: tabs(1), h3: 'Hechos', area: listaHechos } },

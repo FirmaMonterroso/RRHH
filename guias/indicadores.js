@@ -18,7 +18,7 @@ Guia.registrar('indicadores', ({ btn, chip, chips, cif, cifs, fila, tabla, d, bo
   ], 'kpis');
   const graficas = () => `${kpis(2026)}${barra('<b>Costo de la planilla por mes</b>', `<span>${chip('2026 cerrada', 'on')} ${chip('2026 estimada con la ficha')} ${chip('2025', 'gris')}</span>`)}${graf('costoMes', 11)}${suave('Devengado más la cuota patronal del IGSS, IRTRA e INTECAP, como en la planilla.')}`;
   const otras = () => `${kpis(2026)}<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
-      <div data-g="rotacion">${h4('Plantilla, altas y bajas')}${tabla(['Bajas de 2026', 'Tipo · fecha'], [fila(['<b>Luis Fernando Cabrera Solís</b>', 'Renuncia · 30/09/2026'], 'baja')])}${suave('Cada mes dice cuántas personas había al cierre, con sus altas (+) y sus bajas (−).')}</div>
+      <div data-g="rotacion">${h4('Plantilla, altas y bajas')}${tabla(['Bajas de 2026', 'Tipo · fecha'], [fila(['<b>Trabajador Ejemplo 6</b>', 'Renuncia · 30/09/2026'], 'baja')])}${suave('Cada mes dice cuántas personas había al cierre, con sus altas (+) y sus bajas (−).')}</div>
       <div>${h4('Costo por departamento')}${barras([['Administración', 'Q 384,258.60', 100], ['Producción', 'Q 182,489.00', 47], ['Ventas', 'Q 169,640.60', 44], ['Logística', 'Q 113,087.00', 29]], 'porDepto')}</div>
       <div>${h4('Género')}${barras([['Hombres', '6 · 54.5 %', 100], ['Mujeres', '5 · 45.5 %', 83]], 'genero')}</div>
       <div>${h4('Antigüedad')}${barras([['Menos de 1 año', '1 · 9.1 %', 25], ['De 1 a 3 años', '1 · 9.1 %', 25], ['De 3 a 5 años', '2 · 18.2 %', 50], ['De 5 a 10 años', '4 · 36.4 %', 100], ['10 años o más', '3 · 27.3 %', 75]], 'antig')}</div></div>`;
