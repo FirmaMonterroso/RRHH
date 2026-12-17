@@ -1,7 +1,7 @@
 (() => {
   const A = window.RRHHApp, K = window.RRHHCalculo;
   const { S, D, svg, esc, Q, MESES, hoyISO, fecha, fechaLarga, diasHasta, iniciales, nombreDe, catNombre, aviso, falla, ventana, confirmar, encabezado, btn, luego, ir, txtOp, sinTildes } = A;
-  const Z = { eid: null, tab: 'revision', per: null, borradores: [], revisados: [], uso: 0, chat: [], verRevisados: false, q: '', qb: '', vistaB: 'borrador', panel: false, pensando: false };
+  const Z = { eid: null, tab: 'revision', per: null, borradores: [], revisados: [], uso: 0, chat: [], verRevisados: false, q: '', qb: '', vistaB: 'borrador', panel: false, pensando: false, escrito: '' };
   const T = () => window.RRHHTiempo, PO = () => window.RRHHPortal, IN = () => window.RRHHIndicadores;
   const puede = () => A.puedeTrabajar();
   const r2 = K.r2;
@@ -568,7 +568,7 @@
     return `<div class="rh-asis-chat${enPanel ? ' en-panel' : ''}">
       <div class="rh-asis-msgs" id="asMsgs" aria-live="polite">${msgs}${Z.pensando ? `<div class="rh-asis-msg ia"><span class="rh-asis-av" aria-hidden="true">${svg('asistente')}</span><div class="rh-asis-burbuja"><span class="rh-asis-pensando"><i></i><i></i><i></i>Pensando…</span></div></div>` : ''}</div>
       <div class="rh-asis-sug">${sugerencias(sec).map(s => `<button type="button" class="m-chip-accion" data-sug="${esc(s)}" title="Preguntar: ${esc(s)}">${esc(s)}</button>`).join('')}</div>
-      <form class="rh-asis-escribir" id="asForm"><label class="rh-oculto" for="asPregunta">Su pregunta</label><textarea class="m-entrada" id="asPregunta" rows="1" placeholder="Escriba su pregunta"></textarea><button type="submit" class="m-btn m-btn-primario" title="Mandar la pregunta (Enter)">${svg('enviar')}<span>Preguntar</span></button></form>
+      <form class="rh-asis-escribir" id="asForm"><label class="rh-oculto" for="asPregunta">Su pregunta</label><textarea class="m-entrada" id="asPregunta" rows="1" placeholder="Escriba su pregunta">${esc(Z.escrito)}</textarea><button type="submit" class="m-btn m-btn-primario" title="Mandar la pregunta (Enter)">${svg('enviar')}<span>Preguntar</span></button></form>
     </div>`;
   }
   const pintoresChat = {};
@@ -579,12 +579,13 @@
     const mandar = async txt => {
       txt = String(txt || '').trim(); if (!txt || Z.pensando) return;
       const eid = Z.eid;
-      Z.chat.push({ de: 'yo', html: esc(txt) }); Z.pensando = true; repintarChat();
+      Z.chat.push({ de: 'yo', html: esc(txt) }); Z.escrito = ''; Z.pensando = true; repintarChat();
       try { await sumarUso(); await espera(); if (Z.eid === eid) Z.chat.push({ de: 'ia', html: responder(txt) }); } catch (e) { falla(e); }
       Z.pensando = false; repintarChat();
-      const nuevo = document.getElementById('asPregunta'); if (nuevo) nuevo.focus({ preventScroll: true });
+      const nuevo = document.getElementById('asPregunta'); if (nuevo) { nuevo.focus({ preventScroll: true }); nuevo.setSelectionRange(nuevo.value.length, nuevo.value.length); }
     };
     f.onsubmit = ev => { ev.preventDefault(); mandar(ta.value); };
+    ta.oninput = () => { Z.escrito = ta.value; };
     ta.onkeydown = ev => { if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); mandar(ta.value); } };
     raiz.querySelectorAll('[data-sug]').forEach(b => { b.onclick = () => mandar(b.dataset.sug); });
     raiz.querySelectorAll('[data-asis-acc]').forEach(b => { b.onclick = () => accion(b.dataset.asisAcc); });
@@ -652,7 +653,7 @@
   });
   A.EXT.flotante = flotante;
   A.EXT.cargar.push(async eid => {
-    if (Z.eid !== eid) { Z.eid = eid; Z.tab = 'revision'; Z.per = null; Z.chat = []; Z.q = ''; Z.qb = ''; Z.verRevisados = false; cerrarPanel(); }
+    if (Z.eid !== eid) { Z.eid = eid; Z.tab = 'revision'; Z.per = null; Z.chat = []; Z.escrito = ''; Z.q = ''; Z.qb = ''; Z.verRevisados = false; cerrarPanel(); }
     if (!puede()) { Z.borradores = []; Z.revisados = []; Z.uso = 0; return; }
     const [b, r, u] = await Promise.all([D.listar('asistente_borradores', { empresa_id: eid }).catch(() => []), D.listar('asistente_revisados', { empresa_id: eid }).catch(() => []), D.obtener('asistente_uso', `${eid}|${hoyISO()}`).catch(() => null)]);
     Z.borradores = b; Z.revisados = r; Z.uso = u ? Number(u.n) || 0 : 0;
