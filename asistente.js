@@ -571,14 +571,17 @@
       <form class="rh-asis-escribir" id="asForm"><label class="rh-oculto" for="asPregunta">Su pregunta</label><textarea class="m-entrada" id="asPregunta" rows="1" placeholder="Escriba su pregunta"></textarea><button type="submit" class="m-btn m-btn-primario" title="Mandar la pregunta (Enter)">${svg('enviar')}<span>Preguntar</span></button></form>
     </div>`;
   }
-  function enlazarChat(raiz, sec, repintar) {
+  const pintoresChat = {};
+  const repintarChat = () => Object.values(pintoresChat).forEach(f => f());
+  function enlazarChat(raiz) {
     const f = raiz.querySelector('#asForm'); if (!f) return;
     const ta = f.querySelector('textarea');
     const mandar = async txt => {
       txt = String(txt || '').trim(); if (!txt || Z.pensando) return;
-      Z.chat.push({ de: 'yo', html: esc(txt) }); Z.pensando = true; repintar();
-      try { await sumarUso(); await espera(); Z.chat.push({ de: 'ia', html: responder(txt) }); } catch (e) { falla(e); }
-      Z.pensando = false; repintar();
+      const eid = Z.eid;
+      Z.chat.push({ de: 'yo', html: esc(txt) }); Z.pensando = true; repintarChat();
+      try { await sumarUso(); await espera(); if (Z.eid === eid) Z.chat.push({ de: 'ia', html: responder(txt) }); } catch (e) { falla(e); }
+      Z.pensando = false; repintarChat();
       const nuevo = document.getElementById('asPregunta'); if (nuevo) nuevo.focus({ preventScroll: true });
     };
     f.onsubmit = ev => { ev.preventDefault(); mandar(ta.value); };
@@ -608,13 +611,15 @@
     let p = document.getElementById('asisPanel');
     if (!p) { p = document.createElement('aside'); p.id = 'asisPanel'; p.className = 'rh-asis-panel'; p.setAttribute('aria-label', 'Asistente'); document.body.appendChild(p); }
     const pintarP = () => {
+      if (!p.isConnected) return;
       p.innerHTML = `<header class="rh-asis-panel-cab"><span class="rh-asis-av" aria-hidden="true">${svg('asistente')}</span><div><b>Asistente</b><small>Consultas con IA hoy: <span data-uso>${Z.uso}</span></small></div>
         <button type="button" class="m-chip-accion" id="asisCompleto" title="Abrir la pantalla del asistente con la revisión y los borradores">Abrir completo</button>
         <button type="button" class="m-icono-btn" id="asisCerrar" title="Cerrar el asistente (Esc)" aria-label="Cerrar">${svg('cerrar')}</button></header>${chatHTML(sec, true)}`;
       p.querySelector('#asisCerrar').onclick = cerrarPanel;
       p.querySelector('#asisCompleto').onclick = () => { cerrarPanel(); Z.tab = 'preguntar'; ir(`#/e/${eidURL()}/asistente`); };
-      enlazarChat(p, sec, pintarP);
+      enlazarChat(p);
     };
+    pintoresChat.panel = pintarP;
     pintarP();
     requestAnimationFrame(() => p.classList.add('abierto'));
     const b = document.getElementById('asisBoton'); if (b) b.setAttribute('aria-expanded', 'true');
@@ -632,7 +637,7 @@
     const tabs = [['revision', 'Revisión antes del cierre', () => { const per = Z.per || K.hoyPer(); return revisar(per).filter(x => !esRevisado(per, x)).length; }], ['redactar', 'Redactar'], ['borradores', 'Borradores', () => Z.borradores.filter(b => b.estado === 'borrador').length], ['preguntar', 'Preguntar']];
     luego(() => {
       document.querySelectorAll('[data-atab]').forEach(b => { b.onclick = () => { Z.tab = b.dataset.atab; A.pintar(false); }; });
-      if (Z.tab === 'preguntar') { const raiz = document.getElementById('asChatTab'); const re = () => { raiz.innerHTML = chatHTML('asistente', false); enlazarChat(raiz, 'asistente', re); }; enlazarChat(raiz, 'asistente', re); }
+      if (Z.tab === 'preguntar') { pintoresChat.pantalla = () => { const raiz = document.getElementById('asChatTab'); if (!raiz) return; raiz.innerHTML = chatHTML('asistente', false); enlazarChat(raiz); }; const raiz = document.getElementById('asChatTab'); if (raiz) enlazarChat(raiz); }
       document.querySelectorAll('[data-emp]').forEach(x => { if (!x.onclick) x.onclick = () => ir(`#/e/${eidURL()}/empleado/${encodeURIComponent(x.dataset.emp)}`); });
     });
     const cab = encabezado(esc(S.emp.nombre), 'Asistente', 'Revisa antes del cierre, redacta y responde preguntas. Usted aprueba siempre: el asistente no cambia nada solo.', `<span class="rh-asis-uso" title="Cada pregunta, explicación o borrador cuenta. La revisión no gasta IA. El tope diario se fija con la IA real.">${svg('asistente')}Consultas con IA hoy: <b class="m-cifra" data-uso>${Z.uso}</b></span>`);
