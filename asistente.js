@@ -16,18 +16,30 @@
   const minus = t => String(t).charAt(0).toLowerCase() + String(t).slice(1);
   const DEMO_TXT = 'Respuesta de ejemplo: en la demo la IA no está conectada. Con la IA real (F9) se escribe a la medida.';
 
-  const MINIMOS = {
-    na_ce1: { t: 'No agrícola, departamento de Guatemala', m: 4002.28, d: 131.58 },
-    ag_ce1: { t: 'Agrícola, departamento de Guatemala', m: 3791.20, d: 124.64 },
-    mq_ce1: { t: 'Exportadora y de maquila, departamento de Guatemala', m: 3409.73, d: 112.10 },
-    na_ce2: { t: 'No agrícola, resto del país', m: 3816.90, d: 125.49 },
-    ag_ce2: { t: 'Agrícola, resto del país', m: 3625.89, d: 119.21 },
-    mq_ce2: { t: 'Exportadora y de maquila, resto del país', m: 3221.10, d: 105.90 }
-  };
-  function minimoDe() {
+  const SM_T = { na_ce1: 'No agrícola, departamento de Guatemala', ag_ce1: 'Agrícola, departamento de Guatemala', mq_ce1: 'Exportadora y de maquila, departamento de Guatemala', na_ce2: 'No agrícola, resto del país', ag_ce2: 'Agrícola, resto del país', mq_ce2: 'Exportadora y de maquila, resto del país' };
+  const SM_BASE = [{ desde: '2026-01-01', acuerdo: 'Acuerdo Gubernativo 256-2025', montos: { na_ce1: 4002.28, ag_ce1: 3791.20, mq_ce1: 3409.73, na_ce2: 3816.90, ag_ce2: 3625.89, mq_ce2: 3221.10 } }];
+  const SMZ = { filas: SM_BASE, pide: 0 };
+  const smDiario = m => Math.round(m * 12 / 365 * 100) / 100;
+  function cargarMinimos() {
+    if (Date.now() - SMZ.pide < 600000 || !D.salariosMinimos) return;
+    SMZ.pide = Date.now();
+    D.salariosMinimos().then(f => {
+      if (!Array.isArray(f) || !f.length) return;
+      const m = new Map(SM_BASE.map(x => [x.desde, x]));
+      f.forEach(x => { if (x && /^\d{4}-\d{2}-\d{2}$/.test(x.desde || '') && x.montos) m.set(x.desde, x); });
+      SMZ.filas = [...m.values()].sort((a, b) => a.desde.localeCompare(b.desde));
+    }).catch(() => {});
+  }
+  const MINIMOS = Object.fromEntries(Object.keys(SM_T).map(k => [k, { t: SM_T[k], m: SM_BASE[0].montos[k], d: smDiario(SM_BASE[0].montos[k]) }]));
+  function minimoDe(per) {
+    cargarMinimos();
     let k = S.emp.salario_minimo, supuesto = false;
-    if (!MINIMOS[k]) { supuesto = true; k = /guatemala\s*\.?\s*$/i.test(String(S.emp.direccion || '').trim()) ? 'na_ce1' : 'na_ce2'; }
-    return { k, ...MINIMOS[k], supuesto };
+    if (!SM_T[k]) { supuesto = true; k = /guatemala\s*\.?\s*$/i.test(String(S.emp.direccion || '').trim()) ? 'na_ce1' : 'na_ce2'; }
+    const dia = /^\d{4}-\d{2}$/.test(String(per || '')) ? finMes(per) : /^\d{4}-\d{2}-\d{2}$/.test(String(per || '')) ? per : hoyISO();
+    let f = null; SMZ.filas.forEach(x => { if (x.desde <= dia && Number(x.montos[k]) > 0) f = x; });
+    f = f || SM_BASE[0];
+    const m = Number(f.montos[k]) || 0;
+    return { k, t: SM_T[k], m, d: smDiario(m), supuesto, anio: f.desde.slice(0, 4), acuerdo: f.acuerdo || '', desde: f.desde, anioPer: dia.slice(0, 4), atrasado: f.desde.slice(0, 4) < dia.slice(0, 4) };
   }
 
   const CATS = {
@@ -54,7 +66,7 @@
     const hoy = hoyISO(), ini = per + '-01', fin = finMes(per);
     const corte = fin > hoy ? hoy : fin;
     const add = (cat, e, tipo, txt, det, accion, nivel) => out.push({ cat, e, tipo, clave: `${tipo}|${e ? e.id : ''}`, txt, det, accion, nivel: nivel || 'revisar' });
-    const mn = minimoDe();
+    const mn = minimoDe(per);
     const gente = activos().filter(e => !e.fecha_ingreso || e.fecha_ingreso <= fin);
     const prev = K.mover(per, -1);
     gente.forEach(e => {
@@ -116,7 +128,7 @@
   const espera = (ms = 650) => new Promise(ok => setTimeout(ok, ms));
 
   const EXPLICA = {
-    bajo_minimo: x => { const mn = minimoDe(); return `El salario mínimo de 2026 lo fija el Acuerdo Gubernativo 256-2025. Para ${minus(mn.t)} es ${Q(mn.m)} al mes (${Q(mn.d)} al día), más la bonificación incentivo de Q 250.00.\n\n${corto(x.e)} gana ${Q(K.salarioEn(x.e, Z.per))}. Si trabaja la jornada completa, hay que subirle el salario por lo menos a ${Q(mn.m)}. Si trabaja menos horas, márquelo como tiempo parcial en su ficha.${mn.supuesto ? '\n\nOjo: la empresa no tiene escogido qué salario mínimo le aplica; se tomó el de su dirección. Escójalo en Datos de la empresa.' : ''}`; },
+    bajo_minimo: x => { const mn = minimoDe(Z.per); return `El salario mínimo de ${mn.anio}${mn.acuerdo ? ' lo fija el ' + mn.acuerdo : ''}${mn.atrasado ? ' (el de ' + mn.anioPer + ' todavía no se ha cargado)' : ''}. Para ${minus(mn.t)} es ${Q(mn.m)} al mes (${Q(mn.d)} al día), más la bonificación incentivo de Q 250.00.\n\n${corto(x.e)} gana ${Q(K.salarioEn(x.e, Z.per))}. Si trabaja la jornada completa, hay que subirle el salario por lo menos a ${Q(mn.m)}. Si trabaja menos horas, márquelo como tiempo parcial en su ficha.${mn.supuesto ? '\n\nOjo: la empresa no tiene escogido qué salario mínimo le aplica; se tomó el de su dirección. Escójalo en Datos de la empresa.' : ''}`; },
     sin_salario: () => 'La planilla, el IGSS, las prestaciones y las constancias salen del salario de la ficha. Escríbalo en «Salario y pago».',
     bonificacion: () => 'La bonificación incentivo es de Q 250.00 al mes como mínimo (Decreto 37-2001). No lleva IGSS ni cuenta para las prestaciones. Si la ficha tiene menos, corríjala en «Salario y pago».',
     sin_afiliacion: () => 'Cada persona que cotiza va en el archivo mensual del IGSS con su número de afiliación. Pídale su carné o constancia del IGSS y escriba el número en la sección IGSS de su ficha.',
@@ -154,7 +166,7 @@
     const filtra = x => !q || sinTildes(nombreDe(x.e) + ' ' + x.txt).includes(q);
     const lista = todos.filter(x => !esRevisado(per, x));
     const hechos = todos.filter(x => esRevisado(per, x));
-    const mn = minimoDe();
+    const mn = minimoDe(per);
     const atender = lista.filter(x => x.nivel === 'atender').length;
     const pm = planillaMes(per);
     luego(() => {
@@ -178,7 +190,7 @@
         ${per !== K.hoyPer() ? `<button type="button" class="m-chip-accion" id="revHoy" title="Volver al mes de hoy">Este mes</button>` : ''}</div>
         <span class="rh-asis-resumen">${lista.length ? `<span class="m-estado ${atender ? 'error' : 'pendiente'}">${lista.length} por revisar</span>${atender ? `<small>${atender} ${atender === 1 ? 'conviene arreglarla' : 'conviene arreglarlas'} antes del cierre</small>` : ''}` : '<span class="m-estado aprobado">Todo cuadra</span>'}</span>
         <button type="button" class="m-btn m-btn-secundario rh-salida" id="revExcel" title="Baja un Excel con la revisión de ${esc(nomPer.toLowerCase())}">${svg('excel')}<span>Excel</span></button></div>`;
-    const nota = `<div class="m-tarjeta rh-nota">${svg('aviso')}<span>Revisión con reglas fijas: no gasta IA, solo avisa y nunca bloquea. Salario mínimo que se usa: <b>${esc(mn.t)}</b>, ${Q(mn.m)} al mes (Acuerdo Gubernativo 256-2025).${mn.supuesto ? ' Se tomó de la dirección de la empresa.' : ''} ${A.puedeAdministrar() ? `<button type="button" class="m-chip-accion" id="elegirMinimo" title="Escoger en Datos de la empresa qué salario mínimo le aplica">Cambiar</button>` : ''}${pm ? ` La planilla de ${esc(nomPer.toLowerCase())} está ${pm.estado === 'cerrada' ? 'cerrada' : 'preparada'}: se revisa con sus números.` : ` La planilla de ${esc(nomPer.toLowerCase())} no está preparada: la parte de planilla se estima con la ficha.`}</span></div>`;
+    const nota = `<div class="m-tarjeta rh-nota">${svg('aviso')}<span>Revisión con reglas fijas: no gasta IA, solo avisa y nunca bloquea. Salario mínimo que se usa: <b>${esc(mn.t)}</b>, ${Q(mn.m)} al mes, mínimo de ${mn.anio}${mn.acuerdo ? ' (' + esc(mn.acuerdo) + ')' : ''}.${mn.supuesto ? ' Se tomó de la dirección de la empresa.' : ''} ${A.puedeAdministrar() ? `<button type="button" class="m-chip-accion" id="elegirMinimo" title="Escoger en Datos de la empresa qué salario mínimo le aplica">Cambiar</button>` : ''}${pm ? ` La planilla de ${esc(nomPer.toLowerCase())} está ${pm.estado === 'cerrada' ? 'cerrada' : 'preparada'}: se revisa con sus números.` : ` La planilla de ${esc(nomPer.toLowerCase())} no está preparada: la parte de planilla se estima con la ficha.`}</span></div>`;
     const buscador = todos.length > 12 ? `<div class="rh-buscador">${svg('buscar')}<input class="m-entrada" id="buscarRev" type="search" placeholder="Buscar por persona o por lo que sale" value="${esc(Z.q)}" aria-label="Buscar en la revisión"></div>` : '';
     const tarjetas = Object.entries(CATS).map(([k, c]) => {
       const xs = lista.filter(x => x.cat === k && filtra(x));
@@ -528,7 +540,7 @@
     if (tiene(/bonificacion|incentivo|250/)) return '<p>La bonificación incentivo es de <b>Q 250.00</b> al mes como mínimo (Decreto 37-2001). No lleva IGSS y no cuenta para aguinaldo, Bono 14, vacaciones ni indemnización.</p>';
     if (tiene(/hora.? extra|extraordinari|sobretiempo/)) return '<p>Las horas extra se pagan por lo menos <b>50 % más</b> que la hora ordinaria (Art. 121 del Código de Trabajo); en la planilla se pagan a 1.5 veces. La jornada ordinaria y la extra juntas no pueden pasar de <b>12 horas al día</b> (Art. 122). Los puestos de confianza no generan horas extra.</p>';
     if (tiene(/prueba/)) return '<p>Los dos primeros meses son de prueba (Art. 81 del Código de Trabajo): en ese tiempo cualquiera de las dos partes puede terminar la relación sin responsabilidad.</p>';
-    if (tiene(/minimo/)) { const mn = minimoDe(); const bajo = activos().filter(x => x.jornada !== 'parcial' && K.salarioEn(x, K.hoyPer()) > 0 && K.salarioEn(x, K.hoyPer()) < mn.m); return `<p>El salario mínimo de 2026 (Acuerdo Gubernativo 256-2025) para ${esc(minus(mn.t))} es <b>${Q(mn.m)}</b> al mes (${Q(mn.d)} al día), más la bonificación de Q 250.00.${mn.supuesto ? ' Se tomó de la dirección de la empresa; puede escogerlo en Datos de la empresa.' : ''}</p>${bajo.length ? `<p>Ganan menos:</p>${lista(bajo.map(x => `${esc(nombreDe(x))}: ${Q(K.salarioEn(x, K.hoyPer()))}`))}` : '<p>Nadie gana menos del mínimo.</p>'}`; }
+    if (tiene(/minimo/)) { const mn = minimoDe(K.hoyPer()); const bajo = activos().filter(x => x.jornada !== 'parcial' && K.salarioEn(x, K.hoyPer()) > 0 && K.salarioEn(x, K.hoyPer()) < mn.m); return `<p>El salario mínimo de ${mn.anio}${mn.acuerdo ? ' (' + esc(mn.acuerdo) + ')' : ''} para ${esc(minus(mn.t))} es <b>${Q(mn.m)}</b> al mes (${Q(mn.d)} al día), más la bonificación de Q 250.00.${mn.supuesto ? ' Se tomó de la dirección de la empresa; puede escogerlo en Datos de la empresa.' : ''}</p>${bajo.length ? `<p>Ganan menos:</p>${lista(bajo.map(x => `${esc(nombreDe(x))}: ${Q(K.salarioEn(x, K.hoyPer()))}`))}` : '<p>Nadie gana menos del mínimo.</p>'}`; }
     if (tiene(/cumple|aniversario/)) { const os = IN() ? IN().ocasiones().filter(o => o.n >= 0).slice(0, 6) : []; return os.length ? `<p>Lo que viene:</p>${lista(os.map(o => `${esc(nombreDe(o.e))}: ${o.tipo === 'cumple' ? 'cumpleaños' : `${o.anos} ${o.anos === 1 ? 'año' : 'años'} en la empresa`} el ${esc(fecha(o.fecha))}`))}${boton('ir:inicio', 'Felicitar desde Inicio', 'regalo')}` : '<p>Nadie cumple años ni aniversario en los próximos 30 días.</p>'; }
     if (tiene(/contrato/) && tiene(/venc|termin|plazo/)) { const cs = activos().filter(x => (x.tipo_contrato === 'plazo_fijo' || x.tipo_contrato === 'obra') && x.fecha_fin_contrato).sort((a, b) => a.fecha_fin_contrato.localeCompare(b.fecha_fin_contrato)); return cs.length ? `<p>Contratos a plazo o por obra:</p>${lista(cs.map(x => `${esc(nombreDe(x))}: vence el ${esc(fecha(x.fecha_fin_contrato))} (${diasHasta(x.fecha_fin_contrato) < 0 ? 'ya venció' : 'en ' + diasHasta(x.fecha_fin_contrato) + ' días'})`))}` : '<p>Todos los contratos son por tiempo indefinido.</p>'; }
     if (tiene(/cuant|cuanta/) && tiene(/emplead|persona|trabajador|gente/)) { const por = {}; activos().forEach(x => { const k = catNombre('departamento_id', x.departamento_id) || 'Sin departamento'; por[k] = (por[k] || 0) + 1; }); return `<p>Hay <b>${activos().length}</b> personas activas:</p>${lista(Object.entries(por).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${esc(k)}: ${n}`))}`; }

@@ -1045,5 +1045,10 @@ window.RRHHDatos = (() => {
     { empleado: true, codigo: 'DEMO-01', nombres: 'Trabajador Ejemplo 5', pin: '111111', titulo: 'Empleado: Trabajador Ejemplo 5 (PIN temporal)', sub: 'La Espiga · cambia su PIN al entrar' }
   ];
 
-  return { vacantePublica, postular, iniciar, entrar, entrarEmpleado, pedirClave, enRecuperacion, enlaceFallido, claveNueva, dpiDemo, cambiarPin, generarPin, quitarPortal, portalDe, salir, yo, rol, listar, obtener, guardar, borrar, subirArchivo, verArchivo, invitar, altaEmpresa, reiniciar, escuchar, nitValido, ROLES, ETIQUETAS, CATALOGOS, PLANILLA, DEMO, demo: !REAL, real: REAL, aceptarInvitacion, urlPortal: () => REAL ? RRHH_URL : location.origin + location.pathname };
+  async function salariosMinimos() {
+    if (!REAL || !sb) return null;
+    const { data, error } = await sb.rpc('rrhh_salarios_minimos');
+    return error ? null : (data || []);
+  }
+  return { salariosMinimos, vacantePublica, postular, iniciar, entrar, entrarEmpleado, pedirClave, enRecuperacion, enlaceFallido, claveNueva, dpiDemo, cambiarPin, generarPin, quitarPortal, portalDe, salir, yo, rol, listar, obtener, guardar, borrar, subirArchivo, verArchivo, invitar, altaEmpresa, reiniciar, escuchar, nitValido, ROLES, ETIQUETAS, CATALOGOS, PLANILLA, DEMO, demo: !REAL, real: REAL, aceptarInvitacion, urlPortal: () => REAL ? RRHH_URL : location.origin + location.pathname };
 })();

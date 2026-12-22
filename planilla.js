@@ -755,7 +755,7 @@
     if ((n.tipo === 'anticipo' || n.tipo === 'descuento') && k < 5 && f !== 'directo') out.push('Art. 99 del Código de Trabajo: lo que se debe por anticipos, pagos de más o daños se descuenta en mínimo cinco pagos, salvo que la persona pida pagar en menos. Si lo pidió, anótelo en la nota.');
     if (n.tipo === 'prestamo' && f === 'planilla' && e) {
       const sal = salarioEn(e, /^\d{4}-\d{2}$/.test(String(n.desde || '')) ? n.desde : hoyPer()), cuota = cuotaBase(n);
-      const AS = window.RRHHAsistente, min = AS && AS.minimoDe ? AS.minimoDe().m : 0;
+      const AS = window.RRHHAsistente, min = AS && AS.minimoDe ? AS.minimoDe(/^\d{4}-\d{2}$/.test(String(n.desde || '')) ? n.desde : hoyPer()).m : 0;
       if (sal > 0 && min && sal <= min) out.push(`Gana el salario mínimo (${Q(min)}), que el art. 96 del Código de Trabajo declara inembargable; por el art. 99, los préstamos solo se descuentan de la parte embargable del salario.`);
       else if (sal > 0 && cuota > r2(sal * 0.35)) out.push(`La cuota pasa del 35 % de su salario (${Q(r2(sal * 0.35))}). Por el art. 99 del Código de Trabajo, los préstamos solo se descuentan de la parte embargable del salario (art. 96).`);
     }
