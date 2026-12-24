@@ -473,6 +473,7 @@ window.RRHHDatos = (() => {
       if (t !== 'empleados' || rolEn(ctx, f.empresa_id) !== 'jefe') return f;
       const c = { ...f };
       PRIVADOS_JEFE.forEach(k => { delete c[k]; });
+      Object.keys(c).filter(k => k.startsWith('salario_')).forEach(k => { delete c[k]; });
       c._recortado = true;
       return c;
     });
@@ -507,7 +508,7 @@ window.RRHHDatos = (() => {
     jornada: 'Jornada', tipo_salario_igss: 'Tipo de salario (IGSS)', ocupacion: 'Ocupación', ocupacion_igss: 'Ocupación (IGSS)', salario: 'Salario', bonificacion: 'Bonificación incentivo',
     forma_pago: 'Forma de pago', banco: 'Banco', cuenta: 'Cuenta', tipo_cuenta: 'Tipo de cuenta', dia_descanso: 'Día de descanso', cotiza_igss: 'Cotiza al IGSS', planilla_grupo: 'Planilla', estado: 'Estado', fecha_baja: 'Fecha de baja', tipo_baja: 'Tipo de baja', motivo_baja: 'Motivo de la baja'
   };
-  const IGNORAR = new Set(['id', 'empresa_id', 'creado', 'modificado', 'modificado_por', '_recortado', 'nombres', 'apellidos']);
+  const IGNORAR = new Set(['id', 'empresa_id', 'creado', 'modificado', 'modificado_por', '_recortado', 'nombres', 'apellidos', 'salario_tramos']);
 
   async function guardar(t, fila) {
     const ctx = await contexto();
@@ -571,6 +572,8 @@ window.RRHHDatos = (() => {
       if (!emp || emp.empresa_id !== eid) throw new Error('Esa persona no está en esta empresa.');
       fila.departamento_id = emp.departamento_id;
     }
+    const valeDesde = t === 'empleados' && /^\d{4}-\d{2}$/.test(fila._salario_desde || '') ? fila._salario_desde : '';
+    if (t === 'empleados') { fila = { ...fila }; delete fila._salario_desde; }
     const nueva = { ...(antes || {}), ...fila };
     delete nueva._recortado;
     if (!nueva.id) { nueva.id = id(); nueva.creado = ahora(); nueva.creado_por = ctx.u.id; }
@@ -592,7 +595,7 @@ window.RRHHDatos = (() => {
         if (IGNORAR.has(k)) continue;
         const a = antes[k] == null ? '' : antes[k], d = nueva[k] == null ? '' : nueva[k];
         if (String(a) === String(d)) continue;
-        await poner('empleado_cambios', { id: id(), empresa_id: nueva.empresa_id, empleado_id: nueva.id, campo: k, etiqueta: ETIQUETAS[k] || k, antes: a, despues: d, por: ctx.u.id, por_nombre: ctx.u.nombre, cuando });
+        await poner('empleado_cambios', { id: id(), empresa_id: nueva.empresa_id, empleado_id: nueva.id, campo: k, etiqueta: ETIQUETAS[k] || (/^salario_\d{4}$/.test(k) ? 'Salario de ' + k.slice(8) : k), antes: a, despues: d, por: ctx.u.id, por_nombre: ctx.u.nombre, cuando, ...(k === 'salario' && valeDesde ? { desde: valeDesde } : {}) });
       }
     }
     const eidBit = t === 'empresas' ? nueva.id : nueva.empresa_id;

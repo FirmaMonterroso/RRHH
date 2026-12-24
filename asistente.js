@@ -17,8 +17,12 @@
   const DEMO_TXT = 'Respuesta de ejemplo: en la demo la IA no está conectada. Con la IA real (F9) se escribe a la medida.';
 
   const SM_T = { na_ce1: 'No agrícola, departamento de Guatemala', ag_ce1: 'Agrícola, departamento de Guatemala', mq_ce1: 'Exportadora y de maquila, departamento de Guatemala', na_ce2: 'No agrícola, resto del país', ag_ce2: 'Agrícola, resto del país', mq_ce2: 'Exportadora y de maquila, resto del país' };
-  const SM_BASE = [{ desde: '2026-01-01', acuerdo: 'Acuerdo Gubernativo 256-2025', montos: { na_ce1: 4002.28, ag_ce1: 3791.20, mq_ce1: 3409.73, na_ce2: 3816.90, ag_ce2: 3625.89, mq_ce2: 3221.10 } }];
-  const SMZ = { filas: SM_BASE, pide: 0 };
+  const SM_BASE = [{ desde: '2026-01-01', acuerdo: 'Acuerdo Gubernativo 256-2025', montos: { na_ce1: 4002.28, ag_ce1: 3791.20, mq_ce1: 3409.73, na_ce2: 3816.90, ag_ce2: 3625.89, mq_ce2: 3221.10 } },
+    { desde: '2022-01-01', acuerdo: 'Acuerdo Gubernativo 278-2021', montos: { na_ce1: 2959.24, ag_ce1: 2872.55, mq_ce1: 2704.35, na_ce2: 2959.24, ag_ce2: 2872.55, mq_ce2: 2704.35 } },
+    { desde: '2023-01-01', acuerdo: 'Acuerdo Gubernativo 353-2022', montos: { na_ce1: 3166.38, ag_ce1: 3073.60, mq_ce1: 2893.54, na_ce2: 3077.56, ag_ce2: 2987.53, mq_ce2: 2812.63 } },
+    { desde: '2024-01-01', acuerdo: 'Acuerdo Gubernativo 307-2023', montos: { na_ce1: 3384.59, ag_ce1: 3266.86, mq_ce1: 3093.01, na_ce2: 3227.82, ag_ce2: 3124.42, mq_ce2: 2921.90 } },
+    { desde: '2025-01-01', acuerdo: '', montos: { na_ce1: 3723.05 } }];
+  const SMZ = { filas: SM_BASE.slice().sort((a, b) => a.desde.localeCompare(b.desde)), pide: 0 };
   const smDiario = m => Math.round(m * 12 / 365 * 100) / 100;
   function cargarMinimos() {
     if (Date.now() - SMZ.pide < 600000 || !D.salariosMinimos) return;

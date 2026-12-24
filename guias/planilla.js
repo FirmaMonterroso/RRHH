@@ -91,7 +91,7 @@ Guia.registrar('planilla', ({ svg, IC, btn, chip, chips, cif, cifs, d, cajita, h
     ],
     pasos: [
       { t: 'Elige el <b>mes</b> con las flechas. Si la empresa lleva varias planillas o paga por quincena, elige la que vas a trabajar.', ir: { ruta: '#/e/{eid}/planilla', foco: '.rh-barra-planilla' }, irTxt: 'Ir al mes' },
-      { t: 'Si todavía no está, toca <b>«Preparar planilla»</b>: entra la gente que trabaja en el período.', ir: { ruta: '#/e/{eid}/planilla', foco: '#preparar' }, irTxt: 'Ir a «Preparar planilla»' },
+      { t: 'Si todavía no está, toca <b>«Preparar planilla»</b>: entra la gente que trabaja en el período, con el salario que tenía en ese mes.', ir: { ruta: '#/e/{eid}/planilla', foco: '#preparar' }, irTxt: 'Ir a «Preparar planilla»' },
       { t: 'Toca el renglón de una persona para cambiar sus <b>días</b> y sus <b>horas extra</b>; <b>«Guardar»</b> los guarda.', ir: { ruta: '#/e/{eid}/planilla', foco: '.rh-planilla' }, irTxt: 'Ir a la lista' },
       { t: 'Revisa los <b>avisos</b>: no detienen la planilla, pero conviene corregirlos antes de cerrarla.' },
       { t: 'RRHH la manda con <b>«Enviar a aprobar»</b>. El administrador la cierra con <b>«Aprobar y cerrar»</b> o la regresa con <b>«Devolver»</b>.', ir: { ruta: '#/e/{eid}/planilla', foco: '.rh-pl-estado' }, irTxt: 'Ir al estado' },

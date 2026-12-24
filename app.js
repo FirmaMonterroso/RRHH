@@ -1319,10 +1319,10 @@
     const tarjeta = s => `<section class="m-tarjeta rh-seccion"><div class="rh-seccion-cabeza"><h2 class="m-seccion-titulo">${esc(s.titulo)}</h2>${editable ? `<button type="button" class="m-icono-btn" data-editar="${s.id}" title="Editar ${esc(s.titulo.toLowerCase())}" aria-label="Editar ${esc(s.titulo.toLowerCase())}">${svg('lapiz')}</button>` : ''}</div>
       <dl class="rh-datos">${s.campos.filter(c => !(e._recortado && c.privado) && verCampo(c)).map(c => `<div class="${c.ancho ? 'rh-ancho' : ''}"><dt>${esc(c.l)}</dt><dd>${valorTexto(c, e)}</dd></div>`).join('')}</dl></section>`;
     const historia = (S.verHistoria ? cambios : cambios.slice(0, 6)).map(c => {
-      const def = TODOS_CAMPOS.find(x => x.k === c.campo);
+      const def = /^salario_\d{4}$/.test(c.campo) ? { k: c.campo, tipo: 'dinero' } : TODOS_CAMPOS.find(x => x.k === c.campo);
       const fmt = v => v === '' || v == null ? '—' : def ? (def.tipo === 'cat' ? (catNombre(def.k, v) || 'quitado del catálogo') : def.tipo === 'select' ? txtOp(def.k, v) : def.tipo === 'fecha' ? fecha(v) : def.tipo === 'dinero' ? Q(v) : def.tipo === 'check' ? (v === true || v === 'true' ? 'Sí' : 'No') : String(v)) : (OP[c.campo] ? txtOp(c.campo, v) : c.campo.startsWith('fecha') ? fecha(v) : String(v));
       const t = new Date(c.cuando);
-      return `<li><span class="rh-historia-punto"></span><div><b>${c.campo === '_alta' ? 'Alta en el expediente' : esc(c.etiqueta || c.campo)}</b>${c.campo === '_alta' ? '' : `<span class="rh-historia-cambio"><s>${esc(fmt(c.antes))}</s> ${svg('flecha')} <span>${esc(fmt(c.despues))}</span></span>`}<small>${esc(c.por_nombre || '')} · ${fecha(c.cuando)} ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}</small></div></li>`;
+      return `<li><span class="rh-historia-punto"></span><div><b>${c.campo === '_alta' ? 'Alta en el expediente' : esc(c.etiqueta || c.campo)}</b>${c.campo === '_alta' ? '' : `<span class="rh-historia-cambio"><s>${esc(fmt(c.antes))}</s> ${svg('flecha')} <span>${esc(fmt(c.despues))}</span></span>`}${c.campo === 'salario' && /^\d{4}-\d{2}$/.test(c.desde || '') && c.desde !== String(c.cuando).slice(0, 7) ? `<small>Vale desde ${MESES[Number(c.desde.slice(5)) - 1].toLowerCase()} de ${c.desde.slice(0, 4)}</small>` : ''}<small>${esc(c.por_nombre || '')} · ${fecha(c.cuando)} ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}</small></div></li>`;
     }).join('');
     const avisosFicha = revisarEmpleado(e, e.id);
     return `<div class="rh-migas"><button type="button" class="m-btn m-btn-fantasma m-btn-sm" id="volver" title="Volver a la lista de empleados">${svg('atras')}<span>${esJefe() ? 'Mi equipo' : 'Empleados'}</span></button></div>
@@ -1348,7 +1348,7 @@
       ${p.faltan.length ? `<div class="m-tarjeta rh-falta"><div><b>Falta para completar el perfil</b><span class="m-texto-suave"> · toca uno para llenarlo</span></div><div class="rh-chips">${p.faltan.map(f => `<button type="button" class="m-chip-accion" data-ir-campo="${esc(f)}" title="${editable ? 'Llenar ' + esc(f.toLowerCase()) : 'Tu rol solo puede ver'}" ${editable ? '' : 'disabled'}>${esc(f)}</button>`).join('')}</div></div>` : ''}
       ${avisosFicha.length && editable ? `<div class="m-tarjeta rh-nota rh-nota-aviso">${svg('aviso')}<span>${avisosFicha.map(esc).join(' ')}</span></div>` : ''}
       ${tarjetaPeriodos(e, editable)}
-      <div class="rh-secciones">${secciones.map(tarjeta).join('')}</div>
+      <div class="rh-secciones">${secciones.map(s => tarjeta(s) + (s.id === 'pago' && window.RRHHSalarios ? window.RRHHSalarios.tarjeta(e) : '')).join('')}</div>
       ${e._recortado ? '' : `<div class="rh-rejilla-2 rh-rejilla-ficha">
         <section class="m-tarjeta"><div class="rh-seccion-cabeza"><h2 class="m-seccion-titulo">Documentos</h2>${editable ? `<span class="rh-botones">${EXT.hacerDocumento ? btn('hacerDoc', 'Hacer documento', 'documento', 'm-btn-secundario m-btn-sm', 'Contrato, constancia o carta con sus datos, listo para imprimir y firmar') : ''}${btn('subirDoc', 'Subir documento', 'subir', 'm-btn-secundario m-btn-sm', 'Guardar un documento en su expediente')}</span>` : ''}</div>
           ${docs.length ? `${caja('buscarDocsFicha', 'Buscar documento', docs.length)}<ul class="rh-filas rh-docs">${docs.map(d => { const n = d.vence ? diasHasta(d.vence) : null; return `<li><span class="rh-doc-ico">${svg('documento')}</span><span class="rh-fila-txt"><b>${esc(d.tipo)}</b><small>${esc(d.nombre)}${d.vence ? ' · vence el ' + fecha(d.vence) : ''}</small></span>${n != null && n <= 60 ? `<span class="m-estado ${n < 0 ? 'error' : 'pendiente'}">${n < 0 ? 'Vencido' : 'En ' + n + (n === 1 ? ' día' : ' días')}</span>` : ''}<span class="rh-botones rh-botones-fila"><button type="button" class="m-icono-btn" data-ver-doc="${esc(d.id)}" title="Ver ${esc(d.nombre)}" aria-label="Ver documento">${svg('ojo')}</button>${editable ? `<button type="button" class="m-icono-btn" data-quitar-doc="${esc(d.id)}" title="Quitar este documento del expediente" aria-label="Quitar documento">${svg('basura')}</button>` : ''}</span></li>`; }).join('')}</ul>` : '<p class="m-texto-suave">Todavía no tiene documentos. Lo mínimo es el DPI y el contrato de trabajo.</p>'}
@@ -1366,11 +1366,12 @@
     ventana({
       titulo: 'Editar · ' + nombreDe(e), sub: esc(s.titulo) + '. Cada cambio queda en su historia.', ancho: 720,
       cuerpo: `<div class="rh-form">${campos.map(c => campoHTML(c, c.k === 'cotiza_igss' ? e.cotiza_igss !== false : c.k === 'dia_descanso' ? (e.dia_descanso == null || e.dia_descanso === '' ? '0' : e.dia_descanso) : e[c.k])).join('')}</div>`,
+      alAbrir: v => { if (sid === 'pago' && window.RRHHSalarios) window.RRHHSalarios.desde(v, e); },
       botones: [{ txt: 'Cancelar' }, { txt: 'Guardar', clase: 'm-btn-primario', titulo: 'Guarda los cambios de esta parte', accion: async v => {
         const f = leerForm(v.cuerpo, campos);
         if ('primer_nombre' in f && !f.primer_nombre && !f.primer_apellido) { aviso('El nombre no puede quedar vacío.', 'aviso'); return false; }
         const avisos = revisarEmpleado({ ...e, ...f }, e.id);
-        await D.guardar('empleados', { id: e.id, empresa_id: e.empresa_id, ...f });
+        await D.guardar('empleados', { id: e.id, empresa_id: e.empresa_id, ...f, ...(sid === 'pago' && window.RRHHSalarios ? window.RRHHSalarios.alGuardar(v, e, f) : {}) });
         const guardados = periodosGuardados(e);
         if (guardados.length && ((f.fecha_ingreso && f.fecha_ingreso !== guardados[0].inicio) || (f.departamento_id !== undefined && f.departamento_id !== e.departamento_id))) {
           const ps = guardados.map(p => ({ ...p }));
@@ -1419,6 +1420,7 @@
         ps.push({ inicio: f.fecha, fin: null, liquidado: false });
         const cam = {};
         ['departamento_id', 'puesto_id', 'tipo_contrato', 'fecha_fin_contrato', 'salario'].forEach(k => { if (k in f) cam[k] = f[k]; });
+        if ('salario' in cam) cam._salario_desde = f.fecha.slice(0, 7);
         await guardarPeriodos(e, ps, cam);
         aviso(`${esc(nombreDe(e))} volvió a trabajar desde el ${fecha(f.fecha)}. Es su ${ordinal(ps.length)} período.`, 'exito');
         ir(`#/e/${encodeURIComponent(S.eid)}/empleado/${encodeURIComponent(e.id)}`);
@@ -1656,6 +1658,7 @@
       alERP({ pedirTrabajadores: { nit: S.emp.nit || '' } });
     });
   }
+  const K0 = () => window.RRHHCalculo;
   function filaDeERP(t, vistos) {
     const d = {}, notas = [];
     const pon = (k, v) => { if (v === undefined || v === null) return; if (typeof v === 'string') { v = v.replace(/\s+/g, ' ').trim(); if (!v) return; } d[k] = v; };
@@ -1678,6 +1681,7 @@
     if (Number(t.salario) > 0) d.salario = Number(t.salario);
     if (t.bonificacion !== undefined && t.bonificacion !== null && !isNaN(Number(t.bonificacion))) d.bonificacion = Math.round(Number(t.bonificacion) * 100) / 100;
     if (t.cotiza === false) d.cotiza_igss = false;
+    let anios = null;
     if (t.dia_descanso !== null && t.dia_descanso !== undefined && t.dia_descanso !== '') d.dia_descanso = String(t.dia_descanso);
     if (t.tipo_salario_igss) d.tipo_salario_igss = String(t.tipo_salario_igss);
     if (t.tiempo_contrato_igss) d.tiempo_contrato_igss = t.tiempo_contrato_igss === 'TP' ? 'TP' : 'TC';
@@ -1685,6 +1689,8 @@
     if (!ps.length && t.inicio) { if (t.reinicio && t.reinicio > t.inicio) ps.push({ inicio: t.inicio, fin: null }, { inicio: t.reinicio, fin: t.fin || null }); else ps.push({ inicio: t.inicio, fin: t.fin || null }); }
     const baja = t.activo === false || !!(ps.length && ps[ps.length - 1].fin);
     if (ps.length) pon('fecha_ingreso', ps[0].inicio);
+    if (window.RRHHSalarios) anios = window.RRHHSalarios.deERP(t, ps);
+    if (anios) Object.assign(d, anios.datos);
     const ult = ps[ps.length - 1] || {};
     const alta = baja ? { estado: 'baja', fecha_baja: ult.fin || t.fin || '' } : {};
     if (ps.length === 2) alta.fecha_reingreso = ps[1].inicio;
@@ -1699,6 +1705,7 @@
     if (baja && !alta.fecha_baja) notas.push('De baja sin fecha en el ERP');
     const af = d.afiliacion_igss;
     const ya = estado === 'revisar' ? null : (d.dpi && S.empleados.find(x => x.dpi === d.dpi)) || (af && S.empleados.find(x => String(x.afiliacion_igss || '').replace(/[\s-]/g, '') === af)) || S.empleados.find(x => normal(nombreDe(x)) === normal(`${d.nombres || ''} ${d.apellidos || ''}`));
+    if (ya && d.salario_tramos && K0().cambiosSalario(ya).length) { delete d.salario_tramos; anios.sueltos = anios.distintos(ya); }
     if (ya) {
       estado = 'existe'; existe = ya.id;
       cambia = Object.keys(d).filter(k => (ya[k] === '' || ya[k] == null)).length;
@@ -1709,6 +1716,7 @@
     } else if (estado === 'nuevo') {
       Object.keys(CAT_DE).forEach(k => { if (d[k] && !(S.cat[CAT_DE[k]] || []).some(x => normal(x.nombre) === normal(d[k]))) notas.push(`Se crea ${CAT_TXT[CAT_DE[k]][1]} «${d[k]}»`); });
     }
+    if (anios && estado !== 'revisar') notas.push(...anios.notas(ya));
     return { datos: d, alta, periodos, estado, existe, cambia, forzar, baja, notas, codigo: t.codigo || '', puesto: t.puesto || '', ingreso: ps.length ? ps[0].inicio : '' };
   }
   async function abrirTraerERP() {
@@ -1756,6 +1764,7 @@
       if (!v.el.isConnected) return;
       if (r.sinCliente) { zona.innerHTML = `<div class="m-vacio"><span class="m-logo" aria-hidden="true"></span><b>Esta empresa no está en el ERP</b><span>No hay un cliente de la firma con el NIT ${esc(S.emp.nit || '(sin NIT)')}. Revisa el NIT en Datos de la empresa.</span></div>`; return; }
       const lista = Array.isArray(r.lista) ? r.lista : [];
+      if (r.sinHistorial) aviso('No se pudo leer el salario por año en el ERP. Lo demás sí se trae; ese dato lo puedes escribir en cada ficha.', 'aviso', 9000);
       if (!lista.length) { zona.innerHTML = `<div class="m-vacio"><span class="m-logo" aria-hidden="true"></span><b>La planilla del ERP no tiene personas</b><span>${esc(r.cliente || S.emp.nombre)} todavía no tiene trabajadores en Planillas del ERP.</span></div>`; return; }
       const vistos = new Set();
       filas = lista.map(t => filaDeERP(t, vistos)).sort((a, b) => ((a.estado === 'revisar') - (b.estado === 'revisar')) || (a.baja - b.baja) || `${a.datos.nombres || ''} ${a.datos.apellidos || ''}`.localeCompare(`${b.datos.nombres || ''} ${b.datos.apellidos || ''}`, 'es'));

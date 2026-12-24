@@ -22,7 +22,7 @@
     const p = planillaMes(per, grupoDe(e));
     const l = p && P.lineas.find(x => x.planilla_id === p.id && x.empleado_id === e.id && x.incluido !== false);
     if (l) { const c = calcLinea(p, l); if (c) return { c, p, fuente: p.estado === 'cerrada' ? 'cerrada' : 'abierta' }; }
-    return { c: calcular(e, per, subperiodos('mensual', per)[0]), p: null, fuente: 'calculo' };
+    return { c: calcular({ ...e, salario: salarioEn(e, per) }, per, subperiodos('mensual', per)[0]), p: null, fuente: 'calculo' };
   }
 
   function construir(per) {
@@ -154,7 +154,7 @@
     }
     const finAnio = e.estado === 'baja' && e.fecha_baja && e.fecha_baja.slice(0, 4) === String(y) ? Number(e.fecha_baja.slice(5, 7)) : 12;
     const n = Math.max(1, finAnio - m + 1), liquida = finAnio === m;
-    const nominal = Number(e.salario) || 0, bon = e.bonificacion === '' || e.bonificacion == null ? 250 : Number(e.bonificacion) || 0;
+    const nominal = salarioEn(e, per), bon = e.bonificacion === '' || e.bonificacion == null ? 250 : Number(e.bonificacion) || 0;
     const proy = r2((nominal + bon) * n), otro = r2(Number(ext.otro_ingresos) || 0), bruta = r2(devPrev + proy + otro);
     const ded = r2(DED_UNICA(y) + (y === 2026 && m >= 6 ? 3024 : 0));
     const igss = r2(igssPrev + (e.cotiza_igss === false ? 0 : r2(nominal * TASAS.igss_laboral / 100) * n));

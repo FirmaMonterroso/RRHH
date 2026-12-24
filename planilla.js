@@ -110,10 +110,20 @@
   const finMes = per => iso(per, diasDelMes(per));
   const mesCompleto = (e, per) => A.diasContratadoEntre(e, iso(per, 1), finMes(per)) === diasDelMes(per);
   function salarioEn(e, per) {
-    const tope = finMes(per) + 'T23:59:59';
-    const c = (S.cambios || []).filter(x => x.empleado_id === e.id && x.campo === 'salario' && String(x.cuando) > tope).sort((a, b) => String(a.cuando).localeCompare(String(b.cuando)));
-    return c.length ? Number(c[0].antes) || 0 : Number(e.salario) || 0;
+    const fijo = Number(e['salario_' + String(per).slice(0, 4)]) || 0;
+    return fijo > 0 ? fijo : salarioSegun(cambiosSalario(e), e.salario, per);
   }
+  function cambiosSalario(e) {
+    const traidos = (Array.isArray(e.salario_tramos) ? e.salario_tramos : []).slice().sort((a, b) => String(a.desde).localeCompare(String(b.desde)));
+    const suyos = (S.cambios || []).filter(x => x.empleado_id === e.id && x.campo === 'salario').sort((a, b) => String(a.cuando).localeCompare(String(b.cuando))).map(x => ({ desde: x.desde || String(x.cuando).slice(0, 7), antes: x.antes, monto: x.despues }));
+    return traidos.concat(suyos).filter(x => Number(x.antes) > 0);
+  }
+  function salarioSegun(c, hoy, per) {
+    hoy = Number(hoy) || 0;
+    for (let i = c.length - 1; i >= 0; i--) if (c[i].desde <= per) return i === c.length - 1 ? hoy : Number(c[i + 1].antes);
+    return c.length ? Number(c[0].antes) : hoy;
+  }
+  const conSalario = (e, per) => ({ ...e, salario: salarioEn(e, per) });
   function cerradaDelMes(e, per) {
     for (const p of P.planillas) {
       if (p.periodo !== per || !p.liquida || p.estado !== 'cerrada' || (p.tipo && p.tipo !== 'ordinaria')) continue;
@@ -188,7 +198,7 @@
       if (!p) return;
       const l = P.lineas.find(x => x.planilla_id === p.id && x.empleado_id === e.id && x.incluido !== false);
       if (!l) return;
-      const c = p.estado === 'cerrada' && l.calc ? l.calc : calcular(e, per, s);
+      const c = p.estado === 'cerrada' && l.calc ? l.calc : calcular(conSalario(e, per), per, s);
       out.push({ t: 'Anticipo ' + s.nombre.toLowerCase(), m: c.anticipo || 0 });
     });
     return out;
@@ -200,7 +210,7 @@
     if (!e) return null;
     const sp = subperiodos((grupos().find(g => g.id === (p.grupo_id || 'principal')) || grupos()[0]).frecuencia || 'mensual', p.periodo).find(s => s.clave === p.sub);
     if (!sp) return null;
-    return calcular(e, p.periodo, sp, sp.liquida ? { anticipos: anticiposDe(e, p.periodo, p.grupo_id || 'principal') } : null);
+    return calcular(conSalario(e, p.periodo), p.periodo, sp, sp.liquida ? { anticipos: anticiposDe(e, p.periodo, p.grupo_id || 'principal') } : null);
   }
   function totales(p) {
     const t = { personas: 0, devengado: 0, descuentos: 0, liquido: 0, igss: 0, patronal: 0, irtra: 0, intecap: 0, afecto: 0, bonif: 0 };
@@ -491,7 +501,7 @@
     };
     const calendario = () => `<div class="rh-cal-sem">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(x => `<span>${x}</span>`).join('')}</div><div class="rh-cal">${'<span></span>'.repeat(primero)}${Array.from({ length: dm }, (_, i) => celda(i + 1)).join('')}</div>`;
     const desglose = () => {
-      const c = cerrada && l.calc ? l.calc : calcular(e, per, sp, sp.liquida ? { dias, horas, anticipos: anticiposDe(e, per, p.grupo_id || 'principal') } : { dias });
+      const c = cerrada && l.calc ? l.calc : calcular(conSalario(e, per), per, sp, sp.liquida ? { dias, horas, anticipos: anticiposDe(e, per, p.grupo_id || 'principal') } : { dias });
       return `<table class="rh-desglose"><tbody>${c.ingresos.map(x => `<tr><td>${esc(x.t)}${x.noCot ? ' <small class="m-texto-suave">(no cotiza IGSS)</small>' : ''}</td><td class="m-cifra">${Q(x.m)}</td></tr>`).join('')}<tr class="sub"><td>Total ingresos</td><td class="m-cifra">${Q(c.devengado)}</td></tr>
         ${c.descuentos.map(x => `<tr class="neg"><td>${esc(x.t)}</td><td class="m-cifra">− ${Q(x.m)}</td></tr>`).join('')}${c.descuentos.length ? `<tr class="sub"><td>Total descuentos</td><td class="m-cifra">− ${Q(c.totalDesc)}</td></tr>` : ''}
         <tr class="tot"><td>Líquido a recibir</td><td class="m-cifra">${Q(c.liquido)}</td></tr></tbody></table>
@@ -802,5 +812,5 @@
   );
   A.EXT.pantallas.planilla = { puede: () => A.puedeTrabajar(), pintar: async () => pantallaPlanilla() };
   A.EXT.pantallas.novedades = { puede: () => A.puedeTrabajar(), pintar: async () => pantallaNovedades() };
-  window.RRHHCalculo = { calcular, subperiodos, letras, vigente, r2, P, TASAS, ESTADOS, hoyPer, diasDelMes, mover, nombrePer, perCorto, iso, grupos, grupoDe, contratado, empleadoDe, salarioEn, cerradaDelMes, devengadoMes, promedio, mesCompleto, imprimir, conMotivo, cuotaNum, cuotaEn, cuotaPrest, saldoNov, totalNov, cuotaBase, formaDe, FORMAS, selectorMes, enlazarMes, codigoDia, calcLinea, planillaDe, TIPOS_NOV, boletaHTML, firmasDe };
+  window.RRHHCalculo = { cambiosSalario, salarioSegun, calcular, subperiodos, letras, vigente, r2, P, TASAS, ESTADOS, hoyPer, diasDelMes, mover, nombrePer, perCorto, iso, grupos, grupoDe, contratado, empleadoDe, salarioEn, cerradaDelMes, devengadoMes, promedio, mesCompleto, imprimir, conMotivo, cuotaNum, cuotaEn, cuotaPrest, saldoNov, totalNov, cuotaBase, formaDe, FORMAS, selectorMes, enlazarMes, codigoDia, calcLinea, planillaDe, TIPOS_NOV, boletaHTML, firmasDe };
 })();

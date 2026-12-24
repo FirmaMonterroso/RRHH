@@ -176,7 +176,7 @@
   function informeDe(e, y) {
     const R = anioDe(e, y), o = ovDe(e, y), n = nombresDe(e);
     const val = (k, auto) => o[k] != null && o[k] !== '' ? Number(o[k]) : auto;
-    const vh = (Number(e.salario) || 0) / 30 / (HORAS[e.jornada] || 8) * 1.5;
+    const vh = (Number(salarioEn(e, `${y}-12`)) || Number(e.salario) || 0) / 30 / (HORAS[e.jornada] || 8) * 1.5;
     const m = {
       dias: R.t.dias, salMes: Number(salarioEn(e, `${y}-12`)) || Number(e.salario) || 0, salAnual: R.t.salSinVac, bonif: R.meses.length ? (e.bonificacion === '' || e.bonificacion == null ? 250 : Number(e.bonificacion) || 0) : 0,
       horas: R.t.horasExtra, vh: r2(vh), aguinaldo: R.t.aguinaldo, bono14: R.t.bono14,
